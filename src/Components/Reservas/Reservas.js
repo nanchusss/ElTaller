@@ -247,11 +247,24 @@ const Reservas = () => {
 
   const getHorarios = () => {
     const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
+    const fechaSeleccionada = fecha ? new Date(fecha) : null;
 
     if (tipo.includes("pinta")) {
-      return ["10:00 - 11:30", "11:30 - 13:00"];
+      if (!fechaSeleccionada) return [];
+
+      const day = fechaSeleccionada.getDate();
+
+      // Horarios para "Pinta tu cerámica"
+      if ([5, 12, 19].includes(day)) {
+        return ["18:00 - 20:00"];
+      }
+
+      if ([13, 14, 20, 21].includes(day)) {
+        return ["10:00 - 11:30", "11:45 - 13:15"];
+      }
     }
 
+    // Horarios genéricos para otras actividades
     if (tipo.includes("vino")) {
       return ["11:30 - 13:00", "18:00 - 19:30"];
     }
