@@ -249,12 +249,12 @@ const Reservas = () => {
     const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
     const fechaSeleccionada = fecha ? new Date(fecha) : null;
 
+    if (!fechaSeleccionada) return [];
+
+    const day = fechaSeleccionada.getDate();
+
+    // Lógica para "Pinta tu cerámica"
     if (tipo.includes("pinta")) {
-      if (!fechaSeleccionada) return [];
-
-      const day = fechaSeleccionada.getDate();
-
-      // Horarios para "Pinta tu cerámica"
       if ([5, 12, 19].includes(day)) {
         return ["18:00 - 20:00"];
       }
@@ -264,8 +264,12 @@ const Reservas = () => {
       }
     }
 
-    // Horarios genéricos para otras actividades
+    // Lógica para "Vino"
     if (tipo.includes("vino")) {
+      if ([13, 20].includes(day)) {
+        return ["18:00 - 20:00"];
+      }
+
       return ["11:30 - 13:00", "18:00 - 19:30"];
     }
 
