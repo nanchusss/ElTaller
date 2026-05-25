@@ -16,9 +16,7 @@ const Title = styled.h2`
   color: #3f6b5a;
   margin-bottom: 1.5rem;
   font-family: "Playfair Display", serif;
-`
-
-;
+`;
 
 const SubText = styled.p`
   max-width: 680px;
@@ -28,7 +26,7 @@ const SubText = styled.p`
   padding: 1.4rem;
   border-radius: 18px;
   background-color: #ffffff;
-  border: 1px solid rgba(0,0,0,0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
 `;
 const Text = styled.p`
   color: #2b5a2aff;
@@ -54,7 +52,7 @@ const CalendarContainer = styled.div`
   background: #ffffff;
   padding: 3rem;
   border-radius: 28px;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.06);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.06);
 `;
 
 const CustomCalendarWrapper = styled.div`
@@ -112,7 +110,7 @@ const CustomCalendarWrapper = styled.div`
   }
 
   .react-calendar__tile--now {
-    border: 1px solid rgba(0,0,0,0.12);
+    border: 1px solid rgba(0, 0, 0, 0.12);
   }
 
   .react-calendar__tile.available {
@@ -163,7 +161,7 @@ const Form = styled.form`
 const Input = styled.input`
   padding: 1rem;
   border-radius: 12px;
-  border: 1px solid rgba(0,0,0,0.15);
+  border: 1px solid rgba(0, 0, 0, 0.15);
 
   &:focus {
     outline: none;
@@ -176,7 +174,7 @@ const Select = styled.select`
   padding: 1rem 1.2rem;
   border-radius: 14px;
   max-width: 200px;
-  border: 1px solid rgba(0,0,0,0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   background-color: #ffffff;
   color: #4a4a4a;
   cursor: pointer;
@@ -206,7 +204,6 @@ const Select = styled.select`
 `;
 
 const Reservas = () => {
-
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -228,19 +225,22 @@ const Reservas = () => {
   });
 
   const isAvailable = (date) => {
-    const today = new Date();
+    const specificDates = [
+      new Date(2026, 5, 5),
+      new Date(2026, 5, 12),
+      new Date(2026, 5, 13),
+      new Date(2026, 5, 14),
+      new Date(2026, 5, 19),
+      new Date(2026, 5, 20),
+      new Date(2026, 5, 21),
+    ];
 
-    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const hoy = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
-    const esSabado = d.getDay() === 6;
-    const esMayo = d.getMonth() === 4;
-    const noEsPasado = d >= hoy;
-
-    if (d.getDate() === 16 && esMayo) return false;
-    if (d.getDate() === 29 && esMayo && noEsPasado) return true;
-
-    return esSabado && esMayo && noEsPasado;
+    return specificDates.some(
+      (allowedDate) =>
+        date.getDate() === allowedDate.getDate() &&
+        date.getMonth() === allowedDate.getMonth() &&
+        date.getFullYear() === allowedDate.getFullYear()
+    );
   };
 
   const isDisabledDay = ({ date }) => !isAvailable(date);
@@ -284,7 +284,7 @@ const Reservas = () => {
       horario: horario,
       tipo: tipoSeleccionado?.tipo || tipoSeleccionado?.titulo || "",
       precio: tipoSeleccionado?.precio || "",
-      paymentLink: tipoSeleccionado.paymentLink
+      paymentLink: tipoSeleccionado.paymentLink,
     };
 
     localStorage.setItem("reservaPendiente", JSON.stringify(reserva));
@@ -335,11 +335,11 @@ const Reservas = () => {
       </Title>
 
       <SubText>
-        {tipoSeleccionado?.descripcion || "Elige cómo quieres vivir la experiencia ✨"}
+        {tipoSeleccionado?.descripcion ||
+          "Elige cómo quieres vivir la experiencia ✨"}
       </SubText>
 
       <CalendarContainer>
-
         {step === 1 && (
           <>
             <h3>Elige tu día</h3>
@@ -369,13 +369,16 @@ const Reservas = () => {
           <>
             <Text>Estás a un paso ✨</Text>
 
-            <div style={{
-              background: "#f6f3ef",
-              padding: "1rem",
-              borderRadius: "12px",
-              marginBottom: "1.5rem"
-            }}>
-              <strong>{fecha?.toLocaleDateString()}</strong><br />
+            <div
+              style={{
+                background: "#f6f3ef",
+                padding: "1rem",
+                borderRadius: "12px",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <strong>{fecha?.toLocaleDateString()}</strong>
+              <br />
               {tipoSeleccionado.tipo || tipoSeleccionado.titulo} ·{" "}
               {tipoSeleccionado.precio}
             </div>
@@ -395,17 +398,21 @@ const Reservas = () => {
                 >
                   <option value="">Selecciona horario</option>
                   {getHorarios().map((h, i) => (
-                    <option key={i} value={h}>{h}</option>
+                    <option key={i} value={h}>
+                      {h}
+                    </option>
                   ))}
                 </Select>
 
                 {errorHorario && (
-                  <p style={{
-                    color: "#d67447",
-                    fontSize: "0.9rem",
-                    marginTop: "-0.5rem",
-                    marginBottom: "1rem"
-                  }}>
+                  <p
+                    style={{
+                      color: "#d67447",
+                      fontSize: "0.9rem",
+                      marginTop: "-0.5rem",
+                      marginBottom: "1rem",
+                    }}
+                  >
                     {errorHorario}
                   </p>
                 )}
@@ -439,13 +446,10 @@ const Reservas = () => {
                 }
               />
 
-              <Button type="submit">
-                Continuar al pago
-              </Button>
+              <Button type="submit">Continuar al pago</Button>
             </Form>
           </>
         )}
-
       </CalendarContainer>
     </Section>
   );
