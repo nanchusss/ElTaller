@@ -223,54 +223,84 @@ const Reservas = () => {
     email: "",
     telefono: "",
   });
+  const [formError, setFormError] = useState("");
+  // Mapa de disponibilidad explícita por fecha (YYYY-MM-DD) y por actividad
+  // Ahora pinta y vino solo disponibles 19:00-20:30 en las fechas indicadas
+  const availabilityMap = {
+    "2026-08-06": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
+    "2026-08-07": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
+    "2026-08-08": { pinta: ["10:00 - 12:00"] },
+    "2026-08-09": { pinta: ["10:00 - 12:00"] },
+    "2026-08-13": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
+    "2026-08-14": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
+  };
 
   const isAvailable = (date) => {
-    const specificDates = [
-      new Date(2026, 5, 5),
-      new Date(2026, 5, 12),
-      new Date(2026, 5, 13),
-      new Date(2026, 5, 14),
-      new Date(2026, 5, 19),
-      new Date(2026, 5, 20),
-      new Date(2026, 5, 21),
-    ];
+    const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
 
-    return specificDates.some(
-      (allowedDate) =>
-        date.getDate() === allowedDate.getDate() &&
-        date.getMonth() === allowedDate.getMonth() &&
-        date.getFullYear() === allowedDate.getFullYear()
-    );
+    // Clases regulares: sábados desde 12 de septiembre de 2026 (inclusive), 10:00-12:00
+    if (tipo.includes("clase")) {
+      const selected = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const startClasses = new Date(2026, 8, 12); // septiembre = 8
+      const isSaturday = date.getDay() === 6;
+
+      if (!(selected >= startClasses && isSaturday)) return false;
+
+      // Excluir los dos últimos sábados de diciembre del año
+      const year = selected.getFullYear();
+      const dec = 11; // diciembre
+      const saturdays = [];
+      for (let d = 1; d <= 31; d++) {
+        const dt = new Date(year, dec, d);
+        if (dt.getMonth() !== dec) break;
+        if (dt.getDay() === 6) saturdays.push(new Date(year, dec, d));
+      }
+
+      const lastTwo = saturdays.slice(-2).map((d) => d.getDate());
+      if (lastTwo.includes(selected.getDate())) return false;
+
+      return true;
+    }
+
+    // Para otras actividades (pinta/vino) sólo fechas explícitas en availabilityMap
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+      date.getDate()
+    ).padStart(2, "0")}`;
+
+    if (!availabilityMap[key]) return false;
+
+    // Priorizar 'vino' cuando el tipo contenga ambos términos
+    if (tipo.includes("vino")) return !!availabilityMap[key].vino;
+    if (tipo.includes("pinta")) return !!availabilityMap[key].pinta;
+
+    // Para otros tipos, no disponible por defecto
+    return false;
   };
 
   const isDisabledDay = ({ date }) => !isAvailable(date);
 
   const getHorarios = () => {
     const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
-    const fechaSeleccionada = fecha ? new Date(fecha) : null;
 
-    if (!fechaSeleccionada) return [];
-
-    const day = fechaSeleccionada.getDate();
-
-    // Lógica para "Pinta tu cerámica"
-    if (tipo.includes("pinta")) {
-      if ([5, 12, 19].includes(day)) {
-        return ["18:00 - 20:00"];
-      }
-
-      if ([13, 14, 20, 21].includes(day)) {
-        return ["10:00 - 11:30", "11:45 - 13:15"];
-      }
+    // Clases: horario fijo
+    if (tipo.includes("clase")) {
+      if (!fecha) return [];
+      const selected = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+      const startClasses = new Date(2026, 8, 12);
+      if (selected >= startClasses && selected.getDay() === 6) return ["10:00 - 12:00"];
+      return [];
     }
 
-    // Lógica para "Vino"
-    if (tipo.includes("vino")) {
-      if ([13, 20].includes(day)) {
-        return ["18:00 - 20:00"];
-      }
+    // Para pinta / vino: usar slots sólo si la fecha está en availabilityMap
+    if (fecha) {
+      const key = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(
+        fecha.getDate()
+      ).padStart(2, "0")}`;
 
-      return ["11:30 - 13:00", "18:00 - 19:30"];
+      if (availabilityMap[key]) {
+        if (tipo.includes("vino")) return availabilityMap[key].vino || [];
+        if (tipo.includes("pinta")) return availabilityMap[key].pinta || [];
+      }
     }
 
     return [];
@@ -278,6 +308,19 @@ const Reservas = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    // Validación: todos los campos obligatorios deben estar presentes
+    if (!formData.nombre || !formData.email || !formData.telefono) {
+      setFormError("Por favor completa Nombre, Email y Teléfono.");
+      return;
+    }
+
+    if (!fecha) {
+      setFormError("Selecciona una fecha antes de continuar.");
+      return;
+    }
+
+    setFormError("");
 
     const esClase = tipoSeleccionado?.tipo?.toLowerCase().includes("clase");
 
@@ -458,10 +501,15 @@ const Reservas = () => {
               <Input
                 type="tel"
                 placeholder="Teléfono"
+                required
                 onChange={(e) =>
                   setFormData({ ...formData, telefono: e.target.value })
                 }
               />
+
+              {formError && (
+                <p style={{ color: "#d67447", fontSize: "0.95rem" }}>{formError}</p>
+              )}
 
               <Button type="submit">Continuar al pago</Button>
             </Form>
