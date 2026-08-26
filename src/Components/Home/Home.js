@@ -484,7 +484,7 @@ const GalleryImage = styled.figure`
 `;
 
 const PiecesSection = styled.section`
-  padding: clamp(5.5rem, 12vw, 11rem) 1rem;
+  padding: clamp(3.5rem, 7vw, 7rem) 1rem;
   background: #e5ded0;
 
   @media (min-width: 760px) { padding-inline: 4vw; }
