@@ -3,12 +3,17 @@ import "normalize.css";
 
 const GlobalStyle = createGlobalStyle`
   :root {
-    --color-bg: #fff9f0;
-    --color-primary: #4f7a65;     /* verde más vivo */
-    --color-secondary: #f0b65b;   /* ocre */
-    --color-accent: #d98c7a;      /* terracota más elegante */
-    --color-text: #2e2e2e;
-    --color-muted: #6d6762;
+    --color-bg: #f7f0e6;
+    --color-surface: #fffaf3;
+    --color-surface-2: #fff;
+    --color-primary: #2d5b4f;
+    --color-secondary: #cfb07a;
+    --color-accent: #d67646;
+    --color-text: #212121;
+    --color-muted: #6f665d;
+    --color-border: rgba(45, 91, 79, 0.16);
+    --shadow-soft: 0 12px 30px rgba(28, 33, 30, 0.08);
+    --shadow-card: 0 16px 40px rgba(28, 33, 30, 0.12);
   }
 
   * {
@@ -18,25 +23,27 @@ const GlobalStyle = createGlobalStyle`
   }
 
   body {
-    font-family: 'Fraunces', serif;
-    background-color: var(--color-bg);
+    font-family: "Fraunces", serif;
+    background:
+      radial-gradient(circle at 10% -10%, rgba(207, 176, 122, 0.2), transparent 38%),
+      radial-gradient(circle at 100% 0%, rgba(214, 118, 70, 0.12), transparent 32%),
+      var(--color-bg);
     color: var(--color-text);
-    line-height: 1.6;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  /* 🔥 TIPOGRAFÍA MÁS VIVA */
   h1, h2, h3 {
-    font-family: 'fraunces', serif;
+    font-family: "Fraunces", serif;
     color: var(--color-primary);
-    letter-spacing: -0.5px;
+    letter-spacing: -0.02em;
   }
 
   p {
     color: var(--color-muted);
   }
 
-  /* 🔥 LINKS */
   a {
     text-decoration: none;
     color: var(--color-primary);
@@ -47,11 +54,10 @@ const GlobalStyle = createGlobalStyle`
     }
   }
 
-  /* 🔥 BOTONES (esto es clave visual) */
   button {
     font-family: inherit;
     cursor: pointer;
-    border-radius: 999px;
+    border-radius: 12px;
     transition: all 0.2s ease;
   }
 
@@ -69,7 +75,6 @@ const GlobalStyle = createGlobalStyle`
     }
   }
 
-  /* botón secundario */
   .btn-secondary {
     background: transparent;
     border: 1.5px solid var(--color-primary);
@@ -82,10 +87,10 @@ const GlobalStyle = createGlobalStyle`
     }
   }
 
-  /* 🔥 INPUTS MÁS VIVOS */
   input, select, textarea {
-    border-radius: 10px;
-    border: 1px solid #ddd;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
     padding: 0.8rem;
     transition: all 0.2s ease;
 
@@ -96,7 +101,6 @@ const GlobalStyle = createGlobalStyle`
     }
   }
 
-  /* 🔥 DETALLE SUTIL (esto suma mucho) */
   ::selection {
     background: var(--color-secondary);
     color: white;
@@ -106,6 +110,10 @@ const GlobalStyle = createGlobalStyle`
     max-width: 100%;
     height: auto;
     display: block;
+  }
+
+  section {
+    position: relative;
   }
 `;
 

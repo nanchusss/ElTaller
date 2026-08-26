@@ -1,5 +1,5 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import React, { useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import GlobalStyle from "./Components/styles/GlobalStyle";
 import Home from "./Components/Home/Home";
 import Footer from "./Components/Footer/Footer";
@@ -14,7 +14,48 @@ import QuienesSomos from "./Components/QuienesSomos/QuienesSomos.js"; // ajustá
 import Carta from "./Components/Carta/carta.js"; 
 import Experiencias from "./Components/Experiencias/Experiencias.js";
 import Voucher from "./Components/Voucher/Voucher.js"
+import WhatsAppButton from "./Components/WhatsAppButton/WhatsAppButton";
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname]);
+
+  return null;
+};
+
+const RouteVisitTracker = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const visitorStorageKey = "visitorId";
+    let visitorId = localStorage.getItem(visitorStorageKey);
+
+    if (!visitorId) {
+      visitorId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(visitorStorageKey, visitorId);
+    }
+
+    const apiBaseUrl = process.env.REACT_APP_API_BASE_URL;
+    if (!apiBaseUrl) return;
+
+    fetch(`${apiBaseUrl}/api/track-visit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        path: pathname,
+        lang: document.documentElement.lang || "es",
+        visitorId,
+      }),
+    }).catch(() => {
+      // Silent fail in frontend; analytics must never block navigation.
+    });
+  }, [pathname]);
+
+  return null;
+};
 
 
 
@@ -26,6 +67,8 @@ const App = () => {
       
      
       <Router>
+        <ScrollToTop />
+        <RouteVisitTracker />
         <Header />
       
         
@@ -44,6 +87,7 @@ const App = () => {
           <Route path="/regala-pinta-tu-ceramica-granollers" element={<Voucher/>}/>
           
         </Routes>
+        <WhatsAppButton />
         <Footer />
       </Router>
     </>

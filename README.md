@@ -39,6 +39,58 @@ Instead, it will copy all the configuration files and the transitive dependencie
 
 You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
 
+## Backend For Reservation Emails And Weekly Reports
+
+This project includes a small API server in [server/index.js](server/index.js) for:
+- storing pending reservations before checkout,
+- receiving Stripe webhook confirmation (`checkout.session.completed`),
+- emailing the owner when a reservation is paid,
+- emailing customers when they leave a reservation pending,
+- tracking visits by route,
+- sending a weekly traffic report by email.
+
+### Setup
+
+1. Copy `.env.example` to `.env` and fill SMTP + Stripe values.
+2. Install dependencies: `npm install`
+3. Run frontend: `npm start`
+4. Run backend (new terminal): `npm run server`
+
+### Stripe Webhook
+
+Point your Stripe webhook to:
+
+`POST /api/stripe/webhook`
+
+Use the signing secret in `STRIPE_WEBHOOK_SECRET`.
+
+### Weekly Report
+
+The server checks every hour and sends one report per week on Monday after 09:00 (server time).
+
+You can also trigger it manually:
+
+`POST /api/send-weekly-report-now`
+
+Optional body:
+
+`{ "token": "ADMIN_REPORT_TOKEN" }`
+
+### Pending Reservation Reminder
+
+If a reservation remains pending, the server can send a reminder email to the customer.
+
+- Delay before reminder: `PENDING_REMINDER_DELAY_HOURS` (default `4`)
+- Check frequency: `PENDING_REMINDER_CHECK_INTERVAL_MS` (default `1800000` = 30 min)
+
+Manual trigger:
+
+`POST /api/send-pending-reminders-now`
+
+Optional body:
+
+`{ "token": "ADMIN_REPORT_TOKEN" }`
+
 ## Learn More
 
 You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).

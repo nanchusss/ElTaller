@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import imagen1 from "./images/evento1.jpeg";
@@ -10,36 +10,52 @@ import { Helmet } from "react-helmet";
 
 const Section = styled.section`
   background-color: #fff9f0;
-  padding: 4rem 2rem;
+  padding: 2.2rem 1rem 2.8rem;
   text-align: center;
+
+  @media (min-width: 768px) {
+    padding: 4rem 2rem;
+  }
 `;
 
 /* TITLES */
 
 const Title = styled.h2`
-  font-size: 3rem;
+  font-size: clamp(2rem, 9.5vw, 3.2rem);
   color: #5a7263;
-  margin-bottom: 1rem;
+  margin-bottom: 0.65rem;
   font-family: "Playfair Display", serif;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  line-height: 1.08;
+  text-wrap: balance;
 `;
 
 const SubText = styled.p`
   max-width: 800px;
-  margin: 0 auto 3rem auto;
+  margin: 0 auto 1.6rem auto;
   color: #6d6762;
-  font-size: 1.1rem;
+  font-size: clamp(0.98rem, 4.2vw, 1.1rem);
+
+  @media (min-width: 768px) {
+    margin-bottom: 3rem;
+  }
 `;
 
 /* CARDS */
 
 const CardsContainer = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2.5rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   max-width: 1200px;
-  margin: 0 auto 4rem auto;
+  margin: 0 auto 2rem auto;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2.5rem;
+    margin-bottom: 4rem;
+  }
 `;
 
 const Card = styled.div`
@@ -61,8 +77,12 @@ const CardImage = styled.img`
 `;
 
 const CardContent = styled.div`
-  padding: 2rem;
+  padding: 1.2rem 1.05rem 1.25rem;
   text-align: left;
+
+  @media (min-width: 768px) {
+    padding: 2rem;
+  }
 `;
 
 const CardTitle = styled.h3`
@@ -83,15 +103,20 @@ const CardText = styled.p`
 const InfoBox = styled.div`
   background: white;
   border-radius: 20px;
-  padding: 2.2rem;
+  padding: 1.3rem 1.05rem;
   max-width: 800px;
-  margin: 0 auto 3rem auto;
+  margin: 0 auto 2rem auto;
   text-align: left;
   box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+
+  @media (min-width: 768px) {
+    padding: 2.2rem;
+    margin-bottom: 3rem;
+  }
 `;
 
 const InfoTitle = styled.h3`
-  font-size: 1.6rem;
+  font-size: clamp(1.28rem, 6.2vw, 1.6rem);
   color: #5a7263;
   margin-bottom: 1rem;
   font-family: "Playfair Display", serif;
@@ -127,72 +152,100 @@ const CTAButton = styled.a`
 /* COMPONENT */
 
 const Eventos = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language?.startsWith("ca") ? "ca" : "es";
+
+  const seo =
+    lang === "ca"
+      ? {
+          title: "Esdeveniments de ceràmica a Vilanova del Vallès | A prop de Granollers",
+          description:
+            "Celebra aniversaris, esdeveniments o team building en un taller de ceràmica prop de Granollers, Mollet, Montornès i la Roca del Vallès.",
+          locale: "ca_ES",
+        }
+      : {
+          title: "Eventos y celebraciones en taller de cerámica | A 8 minutos de Granollers",
+          description:
+            "Celebra cumpleaños, eventos o team building en un taller de cerámica cerca de Granollers. Experiencias creativas para grupos.",
+          locale: "es_ES",
+        };
+
+  useEffect(() => {
+    document.title = seo.title;
+
+    let descriptionTag = document.querySelector('meta[name="description"]');
+    if (!descriptionTag) {
+      descriptionTag = document.createElement("meta");
+      descriptionTag.setAttribute("name", "description");
+      document.head.appendChild(descriptionTag);
+    }
+    descriptionTag.setAttribute("content", seo.description);
+  }, [seo.description, seo.title]);
 
   return (
     <>
       <Helmet>
-        <title>Eventos y celebraciones en taller de cerámica | A 8 minutos de Granollers</title>
-        <meta
-          name="description"
-          content="Celebra cumpleaños, eventos o team building en un taller de cerámica cerca de Granollers. Experiencias creativas para grupos."
-        />
+        <title>{seo.title}</title>
+        <meta name="description" content={seo.description} />
+        <meta property="og:title" content={seo.title} />
+        <meta property="og:description" content={seo.description} />
+        <meta property="og:locale" content={seo.locale} />
       </Helmet>
 
       <Section>
         <Title>{t("eventos.titulo")}</Title>
 
         <SubText>
-          Celebra algo especial de forma diferente: una experiencia creativa para compartir
+          {t("eventos.subtexto")}
         </SubText>
 
         <CardsContainer>
           <Card>
-            <CardImage src={imagen1} alt="Team building cerámica" />
+            <CardImage src={imagen1} alt={t("eventos.alts.team")} />
             <CardContent>
-              <CardTitle>Team building creativo</CardTitle>
+              <CardTitle>{t("eventos.cards.team.title")}</CardTitle>
               <CardText>
-                Refuerza vínculos en un entorno relajado creando con las manos.
+                {t("eventos.cards.team.texto")}
               </CardText>
             </CardContent>
           </Card>
 
           <Card>
-            <CardImage src={imagen2} alt="Cumpleaños cerámica" />
+            <CardImage src={imagen2} alt={t("eventos.alts.celebraciones")} />
             <CardContent>
-              <CardTitle>Cumpleaños y celebraciones</CardTitle>
+              <CardTitle>{t("eventos.cards.celebraciones.title")}</CardTitle>
               <CardText>
-                Celebra tu cumpleaños o una ocasión especial de forma única y creativa.
+                {t("eventos.cards.celebraciones.texto")}
               </CardText>
             </CardContent>
           </Card>
 
           <Card>
-            <CardImage src={imagen3} alt="Taller privado cerámica" />
+            <CardImage src={imagen3} alt={t("eventos.alts.privados")} />
             <CardContent>
-              <CardTitle>Grupos privados</CardTitle>
+              <CardTitle>{t("eventos.cards.privados.title")}</CardTitle>
               <CardText>
-                Organiza una experiencia a medida para tu grupo en el taller.
+                {t("eventos.cards.privados.texto")}
               </CardText>
             </CardContent>
           </Card>
         </CardsContainer>
  <CTAButton href="/contacto">
-          Organizar mi evento
+          {t("eventos.cta")}
         </CTAButton>
 
         {/* 🔥 BLOQUE QUE CONVIERTE */}
         <InfoBox>
-          <InfoTitle>Organiza tu evento en EL TALLER</InfoTitle>
+          <InfoTitle>{t("eventos.infoTitle")}</InfoTitle>
 
-          <InfoText>• Una experiencia exclusiva para tu grupo</InfoText>
-          <InfoText>• Una clase guiada, súper divertida con todos los materiales incluídos</InfoText>
-          <InfoText>• Pinta tu pieza de cerámica, elige, crea, disfruta</InfoText>
-          <InfoText>• Ambiente acogedor y creativo</InfoText>
+          <InfoText>{t("eventos.info1")}</InfoText>
+          <InfoText>{t("eventos.info2")}</InfoText>
+          <InfoText>{t("eventos.info3")}</InfoText>
+          <InfoText>{t("eventos.info4")}</InfoText>
 
 
           <InfoText style={{ marginTop: "1rem" }}>
-            ¡Cuéntanos tu idea!
+            {t("eventos.infoFinal")}
           </InfoText>
         </InfoBox>
 

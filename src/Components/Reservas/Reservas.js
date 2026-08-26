@@ -3,56 +3,178 @@ import styled from "styled-components";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import { useNavigate, useLocation } from "react-router-dom";
-import emailjs from "@emailjs/browser";
+import { FaCalendarAlt, FaClock } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 
 const Section = styled.section`
-  background-color: #f6f3ef;
-  padding: 5rem 1.5rem;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(214, 118, 70, 0.18), transparent 38%),
+    radial-gradient(circle at 0% 22%, rgba(45, 91, 79, 0.12), transparent 26%),
+    #f7efe3;
+  padding: 2.1rem 0.8rem 6.4rem;
   text-align: center;
+
+  @media (min-width: 768px) {
+    padding: 4.5rem 1.5rem 5rem;
+  }
 `;
 
 const Title = styled.h2`
-  font-size: 3rem;
-  color: #3f6b5a;
-  margin-bottom: 1.5rem;
+  font-size: clamp(2.25rem, 9vw, 3.8rem);
+  color: #214a3f;
+  margin-bottom: 0.75rem;
   font-family: "Playfair Display", serif;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 `;
 
 const SubText = styled.p`
-  max-width: 680px;
-  margin: 0 auto 2.5rem auto;
+  max-width: 660px;
+  margin: 0 auto 1.1rem auto;
   color: #6d6762;
-  font-size: 1.25rem;
-  padding: 1.4rem;
-  border-radius: 18px;
-  background-color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: clamp(0.98rem, 3.8vw, 1.2rem);
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(45, 91, 79, 0.12);
+  box-shadow: 0 14px 28px rgba(39, 54, 49, 0.07);
+
+  @media (min-width: 768px) {
+    padding: 1.35rem 1.4rem;
+  }
 `;
 const Text = styled.p`
-  color: #2b5a2aff;
-  font-size: 20px;
-  padding: 1rem;
+  color: #2d5b4f;
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 0.2rem 0 0.7rem;
 
   @media (max-width: 768px) {
-    font-size: 1.05rem;
-    padding: 0.8rem;
-    line-height: 1.5;
+    font-size: 0.8rem;
+    padding: 0.2rem 0 0.65rem;
   }
 
   @media (max-width: 480px) {
-    font-size: 0.95rem;
-    padding: 0.6rem;
-    line-height: 1.45;
+    font-size: 0.77rem;
+    padding: 0.1rem 0 0.55rem;
   }
 `;
 
+const StepTitle = styled.h3`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #224e43;
+  font-size: clamp(1.5rem, 6vw, 2.15rem);
+  margin-bottom: 0.25rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+`;
+
+const StepHeader = styled.div`
+  margin-bottom: 0.75rem;
+`;
+
+const StepHint = styled.p`
+  color: #6b6259;
+  font-size: 0.82rem;
+  margin: 0.12rem 0 0.55rem;
+`;
+
+const ActivityPill = styled.div`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 91, 79, 0.2);
+  background: rgba(255, 255, 255, 0.78);
+  color: #245147;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  max-width: 100%;
+  margin: 0 auto;
+`;
+
+const SummaryCard = styled.div`
+  background:
+    radial-gradient(circle at 100% -5%, rgba(214, 118, 70, 0.3), transparent 36%),
+    radial-gradient(circle at 0% 100%, rgba(35, 79, 68, 0.14), transparent 36%),
+    linear-gradient(170deg, #fbf3e8 0%, #f2e2cf 100%);
+  border: 1px solid rgba(45, 91, 79, 0.2);
+  padding: 1rem 0.95rem 1.05rem;
+  border-radius: 20px;
+  margin-bottom: 0.9rem;
+  box-shadow: 0 22px 40px rgba(35, 79, 68, 0.16);
+`;
+
+const SummaryDate = styled.strong`
+  font-size: clamp(2.35rem, 12vw, 3.8rem);
+  color: #1f4b40;
+  display: block;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.65rem;
+`;
+
+const PriceLine = styled.p`
+  margin-top: 0.55rem;
+  color: #675f56;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+`;
+
+const PriceStrong = styled.span`
+  color: #1f4b40;
+  font-weight: 800;
+`;
+
+const TimeNotice = styled.div`
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(45, 91, 79, 0.16);
+  border-radius: 16px;
+  padding: 0.82rem 0.95rem;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: #1f4b40;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+  svg {
+    font-size: 1.2rem;
+  }
+`;
+
+const TimeText = styled.span`
+  font-size: clamp(2rem, 10vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+`;
+
 const CalendarContainer = styled.div`
-  max-width: 650px;
-  margin: 3rem auto;
-  background: #ffffff;
-  padding: 3rem;
-  border-radius: 28px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.06);
+  max-width: 680px;
+  margin: 0.85rem auto 0;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 1rem 0.92rem 1.1rem;
+  border-radius: 20px;
+  border: 1px solid rgba(45, 91, 79, 0.12);
+  box-shadow:
+    0 30px 55px rgba(24, 34, 31, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  @media (min-width: 768px) {
+    margin: 2rem auto;
+    padding: 2.2rem;
+    border-radius: 30px;
+  }
 `;
 
 const CustomCalendarWrapper = styled.div`
@@ -62,11 +184,17 @@ const CustomCalendarWrapper = styled.div`
   .react-calendar {
     width: 100% !important;
     max-width: 750px;
-    font-size: 1rem;
-    padding: 1.5rem;
-    border-radius: 20px;
+    font-size: 0.9rem;
+    padding: 0.6rem;
+    border-radius: 16px;
     background: transparent;
     border: none;
+
+    @media (min-width: 768px) {
+      font-size: 1rem;
+      padding: 1.5rem;
+      border-radius: 20px;
+    }
   }
 
   .react-calendar__navigation {
@@ -89,7 +217,11 @@ const CustomCalendarWrapper = styled.div`
   .react-calendar__month-view__days {
     display: grid !important;
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+    gap: 2px;
+
+    @media (min-width: 768px) {
+      gap: 6px;
+    }
   }
 
   .react-calendar__tile {
@@ -136,74 +268,70 @@ const CustomCalendarWrapper = styled.div`
 `;
 
 const Button = styled.button`
-  background: #3f6b5a;
+  background: linear-gradient(135deg, #1f4f43 0%, #2d6a59 60%, #d67646 150%);
   color: white;
   border: none;
-  padding: 1rem 1.6rem;
+  padding: 0.98rem 1.3rem;
   border-radius: 999px;
-  font-weight: 600;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  margin-top: 1.5rem;
+  margin-top: 0.45rem;
+  box-shadow: 0 14px 26px rgba(28, 69, 58, 0.28);
 
   &:hover {
-    background: #355a4b;
+    background: linear-gradient(135deg, #1c453a 0%, #295f50 60%, #cc6a3d 150%);
+  }
+
+  &:disabled {
+    opacity: 0.72;
+    filter: grayscale(0.2);
+    cursor: not-allowed;
+    box-shadow: 0 8px 16px rgba(36, 79, 67, 0.18);
   }
 `;
 
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.72rem;
   max-width: 420px;
-  margin: 2rem auto;
+  margin: 0.85rem auto 0.5rem;
 `;
 
 const Input = styled.input`
-  padding: 1rem;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-
-  &:focus {
-    outline: none;
-    border-color: #3f6b5a;
-  }
-`;
-
-const Select = styled.select`
-  width: 100%;
-  padding: 1rem 1.2rem;
+  padding: 0.96rem;
   border-radius: 14px;
-  max-width: 200px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background-color: #ffffff;
-  color: #4a4a4a;
-  cursor: pointer;
-  margin-bottom: 1rem;
-  font-family: "Playfair Display", serif;
-  font-size: 16px;
+  border: 1px solid rgba(45, 91, 79, 0.14);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1.02rem;
+  color: #3f5f56;
 
-  transition: all 0.25s ease;
-
-  /* quitar estilo nativo feo */
-  appearance: none;
-
-  /* flechita custom */
-  background-image: url("data:image/svg+xml;utf8,<svg fill='%233f6b5a' height='20' viewBox='0 0 20 20' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M5.5 7l4.5 5 4.5-5z'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 1rem center;
-
-  &:hover {
-    border-color: rgba(214, 116, 71, 0.5);
+  &::placeholder {
+    color: #8b837a;
   }
 
   &:focus {
     outline: none;
-    border-color: #3f6b5a;
-    box-shadow: 0 0 0 2px rgba(63, 107, 90, 0.1);
+    border-color: #2f6658;
+    box-shadow: 0 0 0 3px rgba(45, 91, 79, 0.12);
   }
 `;
+
+const FieldError = styled.p`
+  margin: -0.2rem 0 0.1rem;
+  text-align: left;
+  color: #b24b2f;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  padding-left: 0.35rem;
+`;
+
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:4242";
 
 const Reservas = () => {
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -215,8 +343,6 @@ const Reservas = () => {
   const [tipoSeleccionado] = useState(experienciaInicial);
   const [step, setStep] = useState(1);
   const [fecha, setFecha] = useState(null);
-  const [horario, setHorario] = useState("");
-  const [errorHorario, setErrorHorario] = useState("");
 
   const [formData, setFormData] = useState({
     nombre: "",
@@ -224,18 +350,84 @@ const Reservas = () => {
     telefono: "",
   });
   const [formError, setFormError] = useState("");
-  // Mapa de disponibilidad explícita por fecha (YYYY-MM-DD) y por actividad
-  // Ahora pinta y vino solo disponibles 19:00-20:30 en las fechas indicadas
+  const [fieldErrors, setFieldErrors] = useState({
+    nombre: "",
+    email: "",
+    telefono: "",
+  });
+
+  const nombreValido = (nombre) => /^[A-Za-zÀ-ÿ' -]{2,}$/.test(nombre.trim());
+  const emailValido = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const telefonoValido = (telefono) => /^\+?[0-9\s-]{9,15}$/.test(telefono.trim());
+
+  const validateField = (field, rawValue) => {
+    const value = rawValue.trim();
+
+    if (field === "nombre") {
+      if (!value) return t("reservas.errorNombreFalta");
+      if (!nombreValido(value)) return t("reservas.errorNombreInvalido");
+      return "";
+    }
+
+    if (field === "email") {
+      if (!value) return t("reservas.errorEmailFalta");
+      if (!emailValido(value)) return t("reservas.errorEmailInvalido");
+      return "";
+    }
+
+    if (field === "telefono") {
+      if (!value) return t("reservas.errorTelefonoFalta");
+      if (!telefonoValido(value)) return t("reservas.errorTelefonoInvalido");
+      return "";
+    }
+
+    return "";
+  };
+
+  const validateForm = (data) => ({
+    nombre: validateField("nombre", data.nombre),
+    email: validateField("email", data.email),
+    telefono: validateField("telefono", data.telefono),
+  });
+
+  const hasErrors = (errors) => Object.values(errors).some(Boolean);
+
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+
+    setFieldErrors((prev) => ({
+      ...prev,
+      [field]: validateField(field, value),
+    }));
+
+    if (formError) setFormError("");
+  };
+  // Mapa de disponibilidad explícita por fecha (YYYY-MM-DD) y por actividad.
+  // Pinta cerámica (37€):
+  // - 17:00 en: 04/09, 10/09, 11/09, 18/09, 25/09
+  // - 10:00 en: 12/09, 19/09
+  // Cerámica + vino: mismo día, turno 2 horas más tarde.
   const availabilityMap = {
-    "2026-08-06": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
-    "2026-08-07": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
-    "2026-08-08": { pinta: ["10:00 - 12:00"] },
-    "2026-08-09": { pinta: ["10:00 - 12:00"] },
-    "2026-08-13": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
-    "2026-08-14": { pinta: ["17:00 - 18:30"], vino: ["19:00 - 20:30"] },
+    "2026-09-04": { pinta: ["17:00"], vino: ["19:00"] },
+    "2026-09-10": { pinta: ["17:00"], vino: ["19:00"] },
+    "2026-09-11": { pinta: ["17:00"], vino: ["19:00"] },
+    "2026-09-18": { pinta: ["17:00"], vino: ["19:00"] },
+    "2026-09-25": { pinta: ["17:00"], vino: ["19:00"] },
+    "2026-09-12": { pinta: ["10:00"], vino: ["12:00"] },
+    "2026-09-19": { pinta: ["10:00"], vino: ["12:00"] },
+  };
+
+  const isStrictlyFuture = (date) => {
+    const selected = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const today = new Date();
+    const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return selected > startOfToday;
   };
 
   const isAvailable = (date) => {
+    // Solo permitir reservas en fechas futuras.
+    if (!isStrictlyFuture(date)) return false;
+
     const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
 
     // Clases regulares: sábados desde 12 de septiembre de 2026 (inclusive), 10:00-12:00
@@ -279,22 +471,22 @@ const Reservas = () => {
 
   const isDisabledDay = ({ date }) => !isAvailable(date);
 
-  const getHorarios = () => {
+  const getHorarios = (selectedDate = fecha) => {
     const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
 
     // Clases: horario fijo
     if (tipo.includes("clase")) {
-      if (!fecha) return [];
-      const selected = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+      if (!selectedDate) return [];
+      const selected = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
       const startClasses = new Date(2026, 8, 12);
       if (selected >= startClasses && selected.getDay() === 6) return ["10:00 - 12:00"];
       return [];
     }
 
     // Para pinta / vino: usar slots sólo si la fecha está en availabilityMap
-    if (fecha) {
-      const key = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(
-        fecha.getDate()
+    if (selectedDate) {
+      const key = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(
+        selectedDate.getDate()
       ).padStart(2, "0")}`;
 
       if (availabilityMap[key]) {
@@ -306,83 +498,93 @@ const Reservas = () => {
     return [];
   };
 
-  const handleSubmit = (e) => {
+  const formatHorarioVisible = (value) => {
+    if (!value) return "Sin horario";
+    return value.includes("-") ? value : `${value}h`;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validación: todos los campos obligatorios deben estar presentes
-    if (!formData.nombre || !formData.email || !formData.telefono) {
-      setFormError("Por favor completa Nombre, Email y Teléfono.");
+    const errors = validateForm(formData);
+    setFieldErrors(errors);
+
+    if (hasErrors(errors)) {
+      setFormError(t("reservas.errorRevisaCampos"));
       return;
     }
 
+    // Validación: todos los campos obligatorios deben estar presentes
     if (!fecha) {
-      setFormError("Selecciona una fecha antes de continuar.");
+      setFormError(t("reservas.errorFecha"));
       return;
     }
 
     setFormError("");
 
     const esClase = tipoSeleccionado?.tipo?.toLowerCase().includes("clase");
+    const horarioAsignado = getHorarios(fecha)[0] || "";
+    const horarioFinal = esClase ? horarioAsignado || "10:00 - 12:00" : horarioAsignado;
 
-    if (!esClase && !horario) {
-      setErrorHorario("Por favor selecciona un horario ✨");
+    if (!horarioFinal) {
+      setFormError(t("reservas.errorHorario"));
       return;
     }
 
-    setErrorHorario("");
-
     if (!tipoSeleccionado?.paymentLink) {
-      alert("Error: experiencia mal configurada");
+      alert(t("reservas.errorExperiencia"));
       return;
     }
 
     const reserva = {
-      nombre: formData.nombre,
-      email: formData.email,
-      telefono: formData.telefono,
+      nombre: formData.nombre.trim(),
+      email: formData.email.trim(),
+      telefono: formData.telefono.trim(),
       fecha: fecha?.toLocaleDateString(),
-      horario: horario,
+      horario: horarioFinal,
       tipo: tipoSeleccionado?.tipo || tipoSeleccionado?.titulo || "",
       precio: tipoSeleccionado?.precio || "",
-      paymentLink: tipoSeleccionado.paymentLink,
+      slug: tipoSeleccionado?.slug || "",
     };
 
     localStorage.setItem("reservaPendiente", JSON.stringify(reserva));
 
-    const templateParams = {
-      nombre: reserva.nombre,
-      email: reserva.email,
-      telefono: reserva.telefono,
-      fecha: reserva.fecha,
-      horario: reserva.horario,
-      tipo: reserva.tipo,
-      precio: reserva.precio,
-    };
-
-    emailjs
-      .send(
-        "service_pgxu3ij",
-        "template_zw59ehq",
-        templateParams,
-        "y6n4qGd0Vvdb2QmoH"
-      )
-      .then(() => {
-        window.location.href = tipoSeleccionado.paymentLink;
-      })
-      .catch(() => {
-        window.location.href = tipoSeleccionado.paymentLink;
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/create-checkout-session`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reserva }),
       });
+
+      if (!response.ok) {
+        throw new Error("No se pudo crear la sesion de pago");
+      }
+
+      const data = await response.json();
+
+      if (!data?.url) {
+        throw new Error("No se recibio la URL de pago");
+      }
+
+      window.location.href = data.url;
+    } catch (_error) {
+      if (tipoSeleccionado?.paymentLink) {
+        window.location.href = tipoSeleccionado.paymentLink;
+      } else {
+        setFormError(t("reservas.errorPago"));
+      }
+    }
   };
 
   if (!tipoSeleccionado) {
     return (
       <Section>
-        <Title>Selecciona una experiencia</Title>
+        <Title>{t("reservas.seleccionaExperiencia")}</Title>
         <SubText>
-          Primero elige qué quieres hacer en el taller ✨
+          {t("reservas.primeroExperiencia")}
         </SubText>
         <Button onClick={() => navigate("/experiencias")}>
-          Ver experiencias
+          {t("reservas.verExperiencias")}
         </Button>
       </Section>
     );
@@ -396,21 +598,24 @@ const Reservas = () => {
 
       <SubText>
         {tipoSeleccionado?.descripcion ||
-          "Elige cómo quieres vivir la experiencia ✨"}
+          t("reservas.eligeExperiencia")}
       </SubText>
 
       <CalendarContainer>
         {step === 1 && (
           <>
-            <h3>Elige tu día</h3>
-
-            <p style={{ marginBottom: "1rem" }}>
-              {tipoSeleccionado.tipo || tipoSeleccionado.titulo} ·{" "}
-              {tipoSeleccionado.precio}
-            </p>
+            <StepHeader>
+              <StepTitle>
+                <FaCalendarAlt />
+                {t("reservas.eligeDia")}
+              </StepTitle>
+              <StepHint>{t("reservas.estasPorReservar")}</StepHint>
+              <ActivityPill>{tipoSeleccionado.tipo || tipoSeleccionado.titulo}</ActivityPill>
+            </StepHeader>
 
             <CustomCalendarWrapper>
               <Calendar
+                locale={i18n.language?.startsWith("ca") ? "ca-ES" : "es-ES"}
                 onChange={(value) => {
                   setFecha(value);
                   setStep(2);
@@ -427,91 +632,70 @@ const Reservas = () => {
 
         {step === 2 && (
           <>
-            <Text>Estás a un paso ✨</Text>
+            <Text>{t("reservas.unPaso")}</Text>
 
-            <div
-              style={{
-                background: "#f6f3ef",
-                padding: "1rem",
-                borderRadius: "12px",
-                marginBottom: "1.5rem",
-              }}
-            >
-              <strong>{fecha?.toLocaleDateString()}</strong>
-              <br />
-              {tipoSeleccionado.tipo || tipoSeleccionado.titulo} ·{" "}
-              {tipoSeleccionado.precio}
-            </div>
+            <SummaryCard>
+              <SummaryDate>{fecha?.toLocaleDateString()}</SummaryDate>
+              <TimeNotice>
+                <FaClock />
+                <TimeText>{formatHorarioVisible(getHorarios(fecha)[0])}</TimeText>
+              </TimeNotice>
+              <PriceLine>
+                {t("reservas.precioLabel")} <PriceStrong>{tipoSeleccionado.precio}</PriceStrong>
+              </PriceLine>
+            </SummaryCard>
 
-            {tipoSeleccionado?.tipo?.toLowerCase().includes("clase") ? (
-              <p style={{ marginBottom: "1rem" }}>
-                Nos pondremos en contacto contigo para definir horarios ✨
-              </p>
-            ) : (
-              <>
-                <Select
-                  value={horario}
-                  onChange={(e) => {
-                    setHorario(e.target.value);
-                    setErrorHorario("");
-                  }}
-                >
-                  <option value="">Selecciona horario</option>
-                  {getHorarios().map((h, i) => (
-                    <option key={i} value={h}>
-                      {h}
-                    </option>
-                  ))}
-                </Select>
-
-                {errorHorario && (
-                  <p
-                    style={{
-                      color: "#d67447",
-                      fontSize: "0.9rem",
-                      marginTop: "-0.5rem",
-                      marginBottom: "1rem",
-                    }}
-                  >
-                    {errorHorario}
-                  </p>
-                )}
-              </>
-            )}
-
-            <Form onSubmit={handleSubmit}>
+            <Form onSubmit={handleSubmit} noValidate>
               <Input
                 type="text"
-                placeholder="Nombre"
-                required
-                onChange={(e) =>
-                  setFormData({ ...formData, nombre: e.target.value })
+                placeholder={t("reservas.placeholderNombreCorto")}
+                value={formData.nombre}
+                onChange={(e) => handleInputChange("nombre", e.target.value)}
+                onBlur={(e) =>
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    nombre: validateField("nombre", e.target.value),
+                  }))
                 }
+                aria-invalid={!!fieldErrors.nombre}
               />
+              {fieldErrors.nombre && <FieldError>{fieldErrors.nombre}</FieldError>}
 
               <Input
                 type="email"
-                placeholder="Email"
-                required
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
+                placeholder={t("reservas.placeholderEmailCorto")}
+                value={formData.email}
+                onChange={(e) => handleInputChange("email", e.target.value)}
+                onBlur={(e) =>
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    email: validateField("email", e.target.value),
+                  }))
                 }
+                aria-invalid={!!fieldErrors.email}
               />
+              {fieldErrors.email && <FieldError>{fieldErrors.email}</FieldError>}
 
               <Input
                 type="tel"
-                placeholder="Teléfono"
-                required
-                onChange={(e) =>
-                  setFormData({ ...formData, telefono: e.target.value })
+                placeholder={t("reservas.placeholderTelefonoCorto")}
+                value={formData.telefono}
+                onChange={(e) => handleInputChange("telefono", e.target.value)}
+                onBlur={(e) =>
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    telefono: validateField("telefono", e.target.value),
+                  }))
                 }
+                aria-invalid={!!fieldErrors.telefono}
               />
+              {fieldErrors.telefono && <FieldError>{fieldErrors.telefono}</FieldError>}
 
               {formError && (
                 <p style={{ color: "#d67447", fontSize: "0.95rem" }}>{formError}</p>
               )}
 
-              <Button type="submit">Continuar al pago</Button>
+              <Button type="submit">{t("reservas.continuarPago")}</Button>
             </Form>
           </>
         )}
