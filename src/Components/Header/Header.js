@@ -1,222 +1,199 @@
-// src/Components/Header/Header.js
-import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { FiArrowUpRight } from "react-icons/fi";
 import LanguageSwitcher from "../Botones/Botones";
 import logo from "../Home/Images/ELTALLERLOGO.png";
 
-const HeaderContainer = styled.header`
-  background: rgba(255, 250, 243, 0.92);
-  backdrop-filter: blur(8px);
-  padding: 0.6rem 2.2rem;
-  box-shadow: 0 8px 24px rgba(22, 22, 22, 0.08);
-  border-bottom: 1px solid rgba(45, 91, 79, 0.08);
-  position: sticky;
+const HeaderShell = styled.header`
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 1000;
+  height: 72px;
+  padding: 0 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(246, 239, 226, 0.3);
+  backdrop-filter: blur(15px) saturate(1.2);
+  -webkit-backdrop-filter: blur(15px) saturate(1.2);
+
+  @media (min-width: 960px) { height: 82px; padding: 0 2rem; }
 `;
 
 const Nav = styled.nav`
+  width: min(100%, 1440px);
+  height: 100%;
+  margin: 0 auto;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-size: 1.2rem;
-  flex-wrap: wrap;
+  justify-content: space-between;
+`;
+
+const Brand = styled(NavLink)`
+  position: relative;
+  z-index: 1002;
+  display: block;
 `;
 
 const Logo = styled.img`
-  height: 108px;
+  width: 102px;
+  height: 68px;
   object-fit: contain;
-
-  @media (max-width: 768px) {
-    height: 92px;
-  }
+  @media (min-width: 960px) { width: 130px; height: 72px; }
 `;
 
-const LeftGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-
-  @media (max-width: 768px) {
-    display: none;
-  }
-`;
-
-const LanguageWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-
-  button {
-    font-size: 1rem;
-  }
-`;
-
-const MenuToggle = styled.button`
-  background: none;
-  border: none;
-  cursor: pointer;
+const DesktopLinks = styled.div`
   display: none;
-  flex-direction: column;
-  gap: 5px;
-  padding: 5px;
-
-  @media (max-width: 768px) {
-    display: flex;
-  }
-
-  span {
-    width: 30px;
-    height: 3px;
-    background: #2d5b4f;
-    border-radius: 2px;
-    transition: all 0.3s ease;
-  }
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  @media (min-width: 960px) { display: flex; }
 `;
 
-
-const MobileMenu = styled.div`
-  display: ${(props) => (props.open ? "flex" : "none")};
-  flex-direction: column;
-  width: 100%;
-  margin-top: 1rem;
-  gap: 1.2rem;
-  padding-top: 1rem;
-
-  @media (max-width: 768px) {
-    gap: 1.8rem;
-    padding: 1.5rem 0;
-    align-items: center;      /* 👈 PRO */
-    text-align: center;       /* 👈 PRO */
-  }
-
-  @media (min-width: 769px) {
-    display: none;
-  }
-`;
-
-const StyledLink = styled(NavLink)`
-  text-decoration: none;
-  color: #3f665b;
-  font-weight: 650;
-  font-size: 1.2rem;
-  position: relative;
-  padding-bottom: 4px;
-
-  &.active {
-    border-bottom: 2px solid #2d5b4f;
-    color: #1f2f29;
-  }
-
-  &:hover {
-    color: #1f2f29;
-  }
+const Link = styled(NavLink)`
+  color: #173f35;
+  font-family: Arial, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 
   &::after {
     content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 2px;
-    width: 0%;
-    background-color: #d67646;
-    transition: width 0.3s ease;
+    display: block;
+    width: 0;
+    height: 1px;
+    margin-top: 3px;
+    background: #cf7046;
+    transition: width 0.25s ease;
   }
+  &:hover::after, &.active::after { width: 100%; }
+`;
 
-  &:hover::after {
-    width: 100%;
+const Tools = styled.div`
+  position: relative;
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+`;
+
+const MenuButton = styled.button`
+  width: 34px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #173f35;
+  padding: 0;
+  @media (min-width: 960px) { display: none; }
+
+  span {
+    position: absolute;
+    width: 26px;
+    height: 2px;
+    background: currentColor;
+    transition: transform .3s ease, opacity .2s ease;
+  }
+  span:nth-child(1) { transform: ${({ $open }) => $open ? "rotate(45deg)" : "translateY(-6px)"}; }
+  span:nth-child(2) { opacity: ${({ $open }) => $open ? 0 : 1}; }
+  span:nth-child(3) { transform: ${({ $open }) => $open ? "rotate(-45deg)" : "translateY(6px)"}; }
+
+  &:focus-visible {
+    outline: none;
   }
 `;
 
-const StyledLinkSmall = styled(StyledLink)`
-  font-size: 1.05rem;
-  color: #7f766f;
+const MobilePanel = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  width: 100vw;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(72px + 1.5rem) 1.25rem max(2rem, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at 88% 10%, rgba(207,112,70,.35), transparent 28%),
+    #d9e7a8;
+  opacity: ${({ $open }) => ($open ? 1 : 0)};
+  visibility: ${({ $open }) => ($open ? "visible" : "hidden")};
+  transform: ${({ $open }) => ($open ? "translateY(0)" : "translateY(-18px)")};
+  transition: opacity .35s ease, transform .35s ease, visibility .35s;
+  overflow-y: auto;
+`;
 
-  &.active {
-    color: #5d5550;
-    border-bottom: 2px solid #7f766f;
-  }
+const MobileLink = styled(NavLink)`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 58px;
+  padding: .65rem 0;
+  border-bottom: 1px solid rgba(23,63,53,.22);
+  color: #173f35;
+  font-size: clamp(1.75rem, 8vw, 3rem);
+  line-height: 1;
+  letter-spacing: -.035em;
+  &.active { color: #b45331; }
+`;
+
+const MobileArrow = styled(FiArrowUpRight)`
+  width: .95rem;
+  height: .95rem;
+  flex-shrink: 0;
+`;
+
+const MenuFoot = styled.p`
+  margin-top: auto;
+  color: #173f35;
+  font-family: Arial, sans-serif;
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 `;
 
 const Header = () => {
-  const { t } = useTranslation();
-  const [menuAbierto, setMenuAbierto] = useState(false);
+  const { t, i18n } = useTranslation();
+  const { pathname, hash } = useLocation();
+  const [open, setOpen] = useState(false);
+  const links = [
+    ["/", t("header.inicio")],
+    ["/experiencias-ceramica-granollers", t("header.reserva")],
+    ["/eventos", t("header.eventos")],
+    ["/quienes-somos", t("header.quienes")],
+    ["/regala-pinta-tu-ceramica-granollers", t("header.regala")],
+    ["/#preguntas-frecuentes", i18n.language?.startsWith("ca") ? "Preguntes freqüents" : "Preguntas frecuentes"],
+    ["/contacto", t("header.contacto")],
+  ];
 
-  const toggleMenu = () => {
-    setMenuAbierto(!menuAbierto);
-  };
+  useEffect(() => setOpen(false), [pathname, hash]);
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   return (
-    <HeaderContainer>
-      <Nav>
-
-        {/* LOGO */}
-        <NavLink to="/">
-          <Logo src={logo} alt="El Taller Logo" />
-        </NavLink>
-
-        {/* LINKS DESKTOP */}
-        <LeftGroup>
-          <StyledLink to="/">{t("header.inicio")}</StyledLink>
-          <StyledLink to="/experiencias-ceramica-granollers">{t("header.reserva")}</StyledLink>
-          <StyledLink to="/contacto">{t("header.contacto")}</StyledLink>
-
-          <StyledLink
-            to="/eventos"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("header.eventos")}
-          </StyledLink>
-
-          <StyledLink to="/quienes-somos">
-            {t("header.quienes")}
-          </StyledLink>
-          <StyledLinkSmall to="/regala-pinta-tu-ceramica-granollers">
-            {t("header.regala")}
-          </StyledLinkSmall>
-        </LeftGroup>
-
-        {/* DERECHA */}
-        <LanguageWrapper>
+    <>
+      <HeaderShell>
+        <Nav aria-label="Navegación principal">
+        <Brand to="/" aria-label="El Taller de Aguaymanto, inicio"><Logo src={logo} alt="El Taller" /></Brand>
+        <DesktopLinks>{links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</DesktopLinks>
+        <Tools>
           <LanguageSwitcher />
-          <MenuToggle onClick={toggleMenu}>
-  <span />
-  <span />
-  <span />
-</MenuToggle>
-        </LanguageWrapper>
-
-        {/* MOBILE */}
-        <MobileMenu open={menuAbierto}>
-          <StyledLink to="/" onClick={() => setMenuAbierto(false)}>
-            {t("header.inicio")}
-          </StyledLink>
-          <StyledLink to="/experiencias-ceramica-granollers" onClick={() => setMenuAbierto(false)}>
-            {t("header.reserva")}
-          </StyledLink>
-          <StyledLink to="/contacto" onClick={() => setMenuAbierto(false)}>
-            {t("header.contacto")}
-          </StyledLink>
-          <StyledLink
-            to="/eventos"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMenuAbierto(false)}
-          >
-            {t("header.eventos")}
-          </StyledLink>
-          <StyledLink to="/quienes-somos" onClick={() => setMenuAbierto(false)}>
-            {t("header.quienes")}
-          </StyledLink>
-          <StyledLink to="/regala-pinta-tu-ceramica-granollers" onClick={() => setMenuAbierto(false)}>
-            {t("header.regala")}
-          </StyledLink>
-        </MobileMenu>
-      </Nav>
-    </HeaderContainer>
+          <MenuButton $open={open} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"}><span /><span /><span /></MenuButton>
+        </Tools>
+        </Nav>
+      </HeaderShell>
+      <MobilePanel $open={open} aria-hidden={!open}>
+        {links.map(([to, label], index) => <MobileLink key={to} to={to} tabIndex={open ? 0 : -1}><span>{String(index + 1).padStart(2, "0")}.</span> {label}<MobileArrow aria-hidden="true" /></MobileLink>)}
+        <MenuFoot>Vilanova del Vallès · Barcelona</MenuFoot>
+      </MobilePanel>
+    </>
   );
 };
 
