@@ -72,6 +72,11 @@ const Button = styled.button`
   &:hover {
     background-color: #dda94f;
   }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 `;
 
 const Message = styled.p`
@@ -87,10 +92,16 @@ const Contacto = () => {
   const [estado, setEstado] = useState(null);
   const navigate = useNavigate();
 
+  const nombreValido = (value) => /^[A-Za-zÀ-ÿ' -]{2,}$/.test(value.trim());
+  const emailValido = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+  const mensajeValido = (value) => value.trim().length >= 10;
+
+  const isFormValid = nombreValido(nombre) && emailValido(email) && mensajeValido(mensaje);
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!nombre || !email || !mensaje) {
+    if (!nombre.trim() || !email.trim() || !mensaje.trim()) {
       setEstado({
         success: false,
         msg: t("contacto.errorCampos"),
@@ -98,10 +109,25 @@ const Contacto = () => {
       return;
     }
 
+    if (!nombreValido(nombre)) {
+      setEstado({ success: false, msg: t("contacto.errorNombreInvalido") });
+      return;
+    }
+
+    if (!emailValido(email)) {
+      setEstado({ success: false, msg: t("contacto.errorEmailInvalido") });
+      return;
+    }
+
+    if (!mensajeValido(mensaje)) {
+      setEstado({ success: false, msg: t("contacto.errorMensajeInvalido") });
+      return;
+    }
+
     const templateParams = {
-      nombre,
-      email,
-      mensaje,
+      nombre: nombre.trim(),
+      email: email.trim(),
+      mensaje: mensaje.trim(),
     };
 
     emailjs
@@ -144,21 +170,26 @@ const Contacto = () => {
           type="text"
           placeholder={t("contacto.placeholderNombre")}
           value={nombre}
+          required
+          minLength={2}
           onChange={(e) => setNombre(e.target.value)}
         />
         <Input
           type="email"
           placeholder={t("contacto.placeholderEmail")}
           value={email}
+          required
           onChange={(e) => setEmail(e.target.value)}
         />
         <Textarea
           rows="5"
           placeholder={t("contacto.placeholderMensaje")}
           value={mensaje}
+          required
+          minLength={10}
           onChange={(e) => setMensaje(e.target.value)}
         />
-        <Button type="submit">{t("contacto.boton")}</Button>
+        <Button type="submit" disabled={!isFormValid}>{t("contacto.boton")}</Button>
         {estado && <Message success={estado.success}>{estado.msg}</Message>}
       </Form>
     </Section>

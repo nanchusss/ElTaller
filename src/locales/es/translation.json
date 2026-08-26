@@ -50,7 +50,45 @@
     },
      "ctaExperiencias": "Ver experiencias",
     "ctaEventos": "Ver eventos",
-    "ctaRegala": "Comprar voucher"
+    "ctaRegala": "Comprar voucher",
+    "aboutKicker": "Manifiesto",
+    "moreInfo": "Obtén más información",
+    "galleryTitle": "Talleres, cerámica y momentos que inspiran.",
+    "galleryHint": "Toca una imagen para verla grande y desliza para seguir explorando",
+    "openImage": "Abrir imagen",
+    "galleryImageAlt": "Imagen del taller",
+    "close": "Cerrar",
+    "zoomedImage": "Vista ampliada",
+    "goToImage": "Ir a imagen",
+    "thumbnail": "Miniatura",
+    "swipeHelp": "Desliza al costado para ver toda la galería",
+    "alts": {
+      "pinta": "Pinta tu cerámica, actividad para familias, grupos y amigos",
+      "eventos": "Personas pintando cerámica en Vilanova del Vallès",
+      "regalo": "Taza de cerámica pintada a mano",
+      "highlight": "Evento de cerámica en Granollers"
+    },
+    "process": {
+      "eyebrow": "Studio Ritual",
+      "title": "Asi funciona pintar tu ceramica",
+      "subtitle": "Una experiencia guiada, relajada y muy disfrutable de principio a fin.",
+      "step1": {
+        "title": "1. Elige tu pieza",
+        "text": "Tienes tazas, platos, bowls y muchas formas para empezar con algo que conecte contigo."
+      },
+      "step2": {
+        "title": "2. Pinta a tu ritmo",
+        "text": "Te guiamos con tecnicas simples para que disfrutes sin presion, incluso si es tu primera vez."
+      },
+      "step3": {
+        "title": "3. Horneamos y entregamos",
+        "text": "Nos encargamos del horneado final para que tu pieza quede lista, brillante y duradera."
+      },
+      "calmStrong": "Espacio apartado, silencioso y rodeado de verde.",
+      "calmText": "Una experiencia para bajar el ritmo y crear sin prisa.",
+      "placeCalm": "Estamos en un entorno apartado y tranquilo en Vilanova del Valles.",
+      "placeParking": "Parking gratis para clientes durante la experiencia."
+    }
   },
   "header": {
     "inicio": "Inicio",
@@ -63,6 +101,8 @@
   },
   "asistente": {
   "saludo": "Hola 👋 ¿En qué puedo ayudarte hoy?",
+    "ayuda": "Ayuda",
+    "cerrar": "Cerrar",
   "placeholder": "Escribe tu pregunta...",
   "enviar": "Enviar",
   "opciones": {
@@ -98,6 +138,10 @@
   "placeholderMensaje": "Tu mensaje",
   "boton": "Enviar",
   "errorCampos": "Por favor, completá todos los campos.",
+  "errorNombreInvalido": "Escribe un nombre válido (mínimo 2 letras).",
+  "errorEmailInvalido": "Escribe un email válido.",
+  "errorMensajeInvalido": "El mensaje debe tener al menos 10 caracteres.",
+  "errorEnvio": "No se pudo enviar el formulario. Inténtalo de nuevo.",
   "enviado": "¡Gracias por escribirnos! Te responderemos pronto."
 },
 "reservas": {
@@ -117,7 +161,35 @@
   "placeholderNombre": "Tu nombre",
   "placeholderEmail": "Tu correo electrónico",
   "placeholderTelefono": "Tu teléfono",
-  "botonConfirmar": "Confirmar reserva"
+  "botonConfirmar": "Confirmar reserva",
+  "errorCampos": "Por favor completa Nombre, Email y Teléfono.",
+  "errorRevisaCampos": "Revisa los campos marcados para continuar.",
+  "errorNombreFalta": "Falta tu nombre.",
+  "errorEmailFalta": "Falta tu email.",
+  "errorTelefonoFalta": "Falta tu teléfono.",
+  "errorNombreInvalido": "Escribe un nombre válido (mínimo 2 letras).",
+  "errorEmailInvalido": "Escribe un email válido.",
+  "errorTelefonoInvalido": "Escribe un teléfono válido (entre 9 y 15 dígitos).",
+  "errorFecha": "Selecciona una fecha antes de continuar.",
+  "errorHorario": "No hay un horario asignado para esta fecha. Elige otro día.",
+  "errorExperiencia": "Error: experiencia mal configurada",
+  "errorPago": "No se pudo iniciar el pago. Inténtalo de nuevo en unos segundos.",
+  "primeroExperiencia": "Primero elige qué quieres hacer en el taller ✨",
+  "seleccionaExperiencia": "Selecciona una experiencia",
+  "verExperiencias": "Ver experiencias",
+  "eligeExperiencia": "Elige cómo quieres vivir la experiencia ✨",
+  "eligeDia": "Elige tu día",
+  "estasPorReservar": "Estás a punto de reservar esta actividad",
+  "unPaso": "Estás a un paso",
+  "precioLabel": "Precio:",
+  "horarioReservado": "Este horario queda reservado para ti al continuar.",
+  "placeholderNombreCorto": "Nombre",
+  "placeholderEmailCorto": "Email",
+  "placeholderTelefonoCorto": "Teléfono",
+  "continuarPago": "Continuar al pago"
+},
+"footer": {
+  "contact": "Contacto"
 },
 "gracias1": {
   "altIlustracion": "Gracias por tu reserva",
@@ -142,21 +214,33 @@
  "eventos": {
     "titulo": "Eventos personalizados",
     "subtexto": "Ofrece una actividad original, llena de creatividad y diversión.",
+    "alts": {
+      "team": "Team building cerámica",
+      "celebraciones": "Cumpleaños cerámica",
+      "privados": "Taller privado cerámica"
+    },
     "cards": {
       "team": {
-        "title": "Team buildings",
+        "title": "Team building creativo",
         "texto": "Reservas grupales para fortalecer vínculos, fomentar la creatividad y salir de la rutina."
       },
       "celebraciones": {
-        "title": "Celebraciones",
+        "title": "Cumpleaños y celebraciones",
         "texto": "Fiestas distintas, rodeadas de pintura, y diversión. Ideal para cumpleaños o encuentros familiares."
       },
       "privados": {
-        "title": "Talleres privados",
+        "title": "Grupos privados",
         "texto": "Experiencias a medida para grupos en un entorno íntimo y acogedor."
       }
     },
-    "boton": "Solicitar información"
+    "boton": "Solicitar información",
+    "cta": "Organizar mi evento",
+    "infoTitle": "Organiza tu evento en EL TALLER",
+    "info1": "• Una experiencia exclusiva para tu grupo",
+    "info2": "• Una clase guiada, súper divertida con todos los materiales incluidos",
+    "info3": "• Pinta tu pieza de cerámica, elige, crea, disfruta",
+    "info4": "• Ambiente acogedor y creativo",
+    "infoFinal": "¡Cuéntanos tu idea!"
   
 },
  

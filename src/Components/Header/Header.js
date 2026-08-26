@@ -7,9 +7,11 @@ import LanguageSwitcher from "../Botones/Botones";
 import logo from "../Home/Images/ELTALLERLOGO.png";
 
 const HeaderContainer = styled.header`
-  background-color: #f1e3d2ff;
-  padding: 0.5rem 2.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: rgba(255, 250, 243, 0.92);
+  backdrop-filter: blur(8px);
+  padding: 0.6rem 2.2rem;
+  box-shadow: 0 8px 24px rgba(22, 22, 22, 0.08);
+  border-bottom: 1px solid rgba(45, 91, 79, 0.08);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -19,19 +21,23 @@ const Nav = styled.nav`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 3rem;
+  font-size: 1.2rem;
   flex-wrap: wrap;
 `;
 
 const Logo = styled.img`
-  height: 130px;
+  height: 108px;
   object-fit: contain;
+
+  @media (max-width: 768px) {
+    height: 92px;
+  }
 `;
 
 const LeftGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 2.2rem;
+  gap: 1.5rem;
 
   @media (max-width: 768px) {
     display: none;
@@ -44,9 +50,7 @@ const LanguageWrapper = styled.div`
   gap: 0.8rem;
 
   button {
-    font-size: 1.6rem;     /* 👈 más grande */
-    padding: 0.4rem 0.6rem;
-    border-radius: 8px;
+    font-size: 1rem;
   }
 `;
 
@@ -65,8 +69,8 @@ const MenuToggle = styled.button`
 
   span {
     width: 30px;
-    height: 3.5px;
-    background: #0c0c0c;
+    height: 3px;
+    background: #2d5b4f;
     border-radius: 2px;
     transition: all 0.3s ease;
   }
@@ -95,19 +99,19 @@ const MobileMenu = styled.div`
 
 const StyledLink = styled(NavLink)`
   text-decoration: none;
-  color: #5a7263;
-  font-weight: 600;
-  font-size: 1.60rem;
+  color: #3f665b;
+  font-weight: 650;
+  font-size: 1.2rem;
   position: relative;
   padding-bottom: 4px;
 
   &.active {
-    border-bottom: 2px solid #35664dff;
-    color: #2e2e2e;
+    border-bottom: 2px solid #2d5b4f;
+    color: #1f2f29;
   }
 
   &:hover {
-    color: #2e2e2e;
+    color: #1f2f29;
   }
 
   &::after {
@@ -117,7 +121,7 @@ const StyledLink = styled(NavLink)`
     bottom: 0;
     height: 2px;
     width: 0%;
-    background-color: #f0b65b;
+    background-color: #d67646;
     transition: width 0.3s ease;
   }
 
@@ -127,12 +131,12 @@ const StyledLink = styled(NavLink)`
 `;
 
 const StyledLinkSmall = styled(StyledLink)`
-  font-size: 1.2rem;
-  color: #999;
+  font-size: 1.05rem;
+  color: #7f766f;
 
   &.active {
-    color: #666;
-    border-bottom: 2px solid #999;
+    color: #5d5550;
+    border-bottom: 2px solid #7f766f;
   }
 `;
 

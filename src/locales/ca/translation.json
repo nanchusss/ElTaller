@@ -48,9 +48,47 @@
       "estanteria": "Estanteria de peces",
       "macetas": "Testos artesanals"
     },
-     "ctaExperiencias": "Veure Experiències",
-    "ctaEventos": "Més Informació",
-    "ctaRegala": "Comprar voucher"
+    "ctaExperiencias": "Veure experiències",
+    "ctaEventos": "Més informació",
+    "ctaRegala": "Comprar voucher",
+    "aboutKicker": "Manifest",
+    "moreInfo": "Obtén més informació",
+    "galleryTitle": "Tallers, ceràmica i moments que inspiren.",
+    "galleryHint": "Toca una imatge per veure-la gran i llisca per continuar explorant",
+    "openImage": "Obrir imatge",
+    "galleryImageAlt": "Imatge del taller",
+    "close": "Tancar",
+    "zoomedImage": "Vista ampliada",
+    "goToImage": "Anar a la imatge",
+    "thumbnail": "Miniatura",
+    "swipeHelp": "Llisca cap al costat per veure tota la galeria",
+    "alts": {
+      "pinta": "Pinta la teva ceràmica, activitat per a famílies, grups i amics",
+      "eventos": "Persones pintant ceràmica a Vilanova del Vallès",
+      "regalo": "Tassa de ceràmica pintada a mà",
+      "highlight": "Esdeveniment de ceràmica a Granollers"
+    },
+    "process": {
+      "eyebrow": "Studio Ritual",
+      "title": "Així funciona pintar la teva ceràmica",
+      "subtitle": "Una experiència guiada, relaxada i molt gaudible de principi a fi.",
+      "step1": {
+        "title": "1. Tria la teva peça",
+        "text": "Tens tasses, plats, bols i moltes formes per començar amb una peça que connecti amb tu."
+      },
+      "step2": {
+        "title": "2. Pinta al teu ritme",
+        "text": "Et guiem amb tècniques senzilles perquè gaudeixis sense pressió, encara que sigui el teu primer cop."
+      },
+      "step3": {
+        "title": "3. Fornegem i entreguem",
+        "text": "Ens encarreguem del fornejat final perquè la teva peça quedi llesta, brillant i duradora."
+      },
+      "calmStrong": "Espai apartat, silenciós i envoltat de verd.",
+      "calmText": "Una experiència per baixar el ritme i crear sense pressa.",
+      "placeCalm": "Som en un entorn apartat i tranquil a Vilanova del Vallès.",
+      "placeParking": "Pàrquing gratuït per a clients durant l'experiència."
+    }
     
   
 
@@ -66,6 +104,8 @@
   },
   "asistente": {
   "saludo": "Hola 👋 En què et puc ajudar avui?",
+    "ayuda": "Ajuda",
+    "cerrar": "Tancar",
   "placeholder": "Escriu la teva pregunta...",
   "enviar": "Enviar",
   "opciones": {
@@ -101,6 +141,10 @@
   "placeholderMensaje": "El teu missatge",
   "boton": "Enviar",
   "errorCampos": "Si us plau, completa tots els camps.",
+  "errorNombreInvalido": "Escriu un nom vàlid (mínim 2 lletres).",
+  "errorEmailInvalido": "Escriu un correu electrònic vàlid.",
+  "errorMensajeInvalido": "El missatge ha de tenir com a mínim 10 caràcters.",
+  "errorEnvio": "No s'ha pogut enviar el formulari. Torna-ho a provar.",
   "enviado": "Gràcies per escriure'ns! Et respondrem aviat."
 },
 "reservas": {
@@ -120,7 +164,35 @@
   "placeholderNombre": "El teu nom",
   "placeholderEmail": "El teu correu electrònic",
   "placeholderTelefono": "El teu telèfon",
-  "botonConfirmar": "Confirmar reserva"
+  "botonConfirmar": "Confirmar reserva",
+  "errorCampos": "Si us plau, completa Nom, Email i Telèfon.",
+  "errorRevisaCampos": "Revisa els camps marcats per continuar.",
+  "errorNombreFalta": "Falta el teu nom.",
+  "errorEmailFalta": "Falta el teu correu electrònic.",
+  "errorTelefonoFalta": "Falta el teu telèfon.",
+  "errorNombreInvalido": "Escriu un nom vàlid (mínim 2 lletres).",
+  "errorEmailInvalido": "Escriu un correu electrònic vàlid.",
+  "errorTelefonoInvalido": "Escriu un telèfon vàlid (entre 9 i 15 dígits).",
+  "errorFecha": "Selecciona una data abans de continuar.",
+  "errorHorario": "No hi ha un horari assignat per a aquesta data. Tria un altre dia.",
+  "errorExperiencia": "Error: experiència mal configurada",
+  "errorPago": "No s'ha pogut iniciar el pagament. Torna-ho a provar en uns segons.",
+  "primeroExperiencia": "Primer tria què vols fer al taller ✨",
+  "seleccionaExperiencia": "Selecciona una experiència",
+  "verExperiencias": "Veure experiències",
+  "eligeExperiencia": "Tria com vols viure l'experiència ✨",
+  "eligeDia": "Tria el teu dia",
+  "estasPorReservar": "Estàs a punt de reservar aquesta activitat",
+  "unPaso": "Estàs a un pas",
+  "precioLabel": "Preu:",
+  "horarioReservado": "Aquest horari queda reservat per a tu en continuar.",
+  "placeholderNombreCorto": "Nom",
+  "placeholderEmailCorto": "Email",
+  "placeholderTelefonoCorto": "Telèfon",
+  "continuarPago": "Continuar al pagament"
+},
+"footer": {
+  "contact": "Contacte"
 },
 "gracias1": {
   "altIlustracion": "Gràcies pel teu missatge",
@@ -144,21 +216,33 @@
   "eventos": {
     "titulo": "Esdeveniments personalitzats de ceràmica i pintura",
     "subtexto": "Ofereix una experiència única, creativa i divertida.",
+    "alts": {
+      "team": "Team building ceràmica",
+      "celebraciones": "Aniversari ceràmica",
+      "privados": "Taller privat ceràmica"
+    },
     "cards": {
       "team": {
-        "title": "Team buildings",
+        "title": "Team building creatiu",
         "texto": "Activitats de ceràmica per enfortir vincles, fomentar la creativitat i sortir de la rutina."
       },
       "celebraciones": {
-        "title": "Celebracions",
+        "title": "Aniversaris i celebracions",
         "texto": "Festes diferents, envoltades d’argila i diversió. Ideals per a aniversaris o trobades familiars."
       },
       "privados": {
-        "title": "Tallers privats",
+        "title": "Grups privats",
         "texto": "Experiències a mida per a grups petits en un entorn íntim i acollidor."
       }
     },
-    "boton": "Sol·licitar informació"
+    "boton": "Sol·licitar informació",
+    "cta": "Organitza el meu esdeveniment",
+    "infoTitle": "Organitza el teu esdeveniment a EL TALLER",
+    "info1": "• Una experiència exclusiva per al teu grup",
+    "info2": "• Una classe guiada, molt divertida, amb tots els materials inclosos",
+    "info3": "• Pinta la teva peça de ceràmica, tria, crea i gaudeix",
+    "info4": "• Ambient acollidor i creatiu",
+    "infoFinal": "Explica'ns la teva idea!"
   
 },
 

@@ -5,24 +5,37 @@ import { useTranslation } from "react-i18next";
 
 const Wrapper = styled.div`
   display: flex;
-  gap: 0.5rem;
+  gap: 0.55rem;
 `;
 
 const LangButton = styled.button`
-  background-color: #f0b65b;
-  border: none;
-  color: white;
-  border-radius: 20px;
-  padding: 0.3rem 0.8rem;
-  font-weight: bold;
-  font-size: 0.85rem;
+  background-color: rgba(45, 91, 79, 0.08);
+  border: 1px solid rgba(45, 91, 79, 0.2);
+  color: #2d5b4f;
+  border-radius: 14px;
+  padding: 0.45rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.95rem;
   cursor: pointer;
-  font-family: "Open Sans", sans-serif;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  font-family: "Fraunces", serif;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
   transition: all 0.2s ease;
+  opacity: ${(props) => (props.$active ? 1 : 0.88)};
+
+  ${(props) =>
+    props.$active &&
+    `
+    background-color: #2d5b4f;
+    border-color: #2d5b4f;
+    color: #fff;
+  `}
 
   &:hover {
-    background-color: #dda94f;
+    background-color: #2d5b4f;
+    border-color: #2d5b4f;
+    color: #fff;
+    transform: translateY(-1px);
   }
 `;
 
@@ -34,8 +47,20 @@ const LanguageSwitcher = () => {
 
   return (
     <Wrapper>
-      <LangButton onClick={() => changeLanguage("es")}>ES</LangButton>
-      <LangButton onClick={() => changeLanguage("ca")}>CA</LangButton>
+      <LangButton
+        type="button"
+        $active={i18n.language?.startsWith("es")}
+        onClick={() => changeLanguage("es")}
+      >
+        ES
+      </LangButton>
+      <LangButton
+        type="button"
+        $active={i18n.language?.startsWith("ca")}
+        onClick={() => changeLanguage("ca")}
+      >
+        CA
+      </LangButton>
     </Wrapper>
   );
 };
