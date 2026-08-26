@@ -1,7 +1,7 @@
 // src/Components/Contacto/Contacto.js
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ilustracion from "./images/ilustracion.png";
 import { useTranslation } from "react-i18next";
 import emailjs from "@emailjs/browser"; // Importación de EmailJS
@@ -14,7 +14,7 @@ const Section = styled.section`
   text-align: center;
 `;
 
-const Title = styled.h2`
+const Title = styled.h1`
   font-size: 2.5rem;
   color: #5a7263;
   margin-bottom: 1rem;
@@ -91,6 +91,14 @@ const Contacto = () => {
   const [mensaje, setMensaje] = useState("");
   const [estado, setEstado] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const evento = new URLSearchParams(location.search).get("evento");
+    if (evento) {
+      setMensaje(`${t("contacto.consultaEvento", { defaultValue: "Hola, me gustaría recibir información sobre" })} ${evento}.`);
+    }
+  }, [location.search, t]);
 
   const nombreValido = (value) => /^[A-Za-zÀ-ÿ' -]{2,}$/.test(value.trim());
   const emailValido = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
@@ -197,4 +205,3 @@ const Contacto = () => {
 };
 
 export default Contacto;
-

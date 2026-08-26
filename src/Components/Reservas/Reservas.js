@@ -4,41 +4,43 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaCalendarAlt, FaClock } from "react-icons/fa";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const Section = styled.section`
-  background:
-    radial-gradient(circle at 100% 0%, rgba(214, 118, 70, 0.18), transparent 38%),
-    radial-gradient(circle at 0% 22%, rgba(45, 91, 79, 0.12), transparent 26%),
-    #f7efe3;
-  padding: 2.1rem 0.8rem 6.4rem;
-  text-align: center;
+  min-height: 100svh;
+  background: #f3ecdf;
+  padding: 8rem 1rem 6rem;
+  text-align: left;
 
   @media (min-width: 768px) {
-    padding: 4.5rem 1.5rem 5rem;
+    padding: 11rem 4vw 8rem;
   }
 `;
 
-const Title = styled.h2`
-  font-size: clamp(2.25rem, 9vw, 3.8rem);
+const Title = styled.h1`
+  max-width: 12ch;
+  margin: 0 auto;
+  font-size: clamp(3rem, 8vw, 7rem);
   color: #214a3f;
   margin-bottom: 0.75rem;
-  font-family: "Playfair Display", serif;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-weight: 450;
+  line-height: .88;
+  letter-spacing: -.055em;
   text-wrap: balance;
 `;
 
 const SubText = styled.p`
   max-width: 660px;
-  margin: 0 auto 1.1rem auto;
+  margin: 1.3rem auto 3rem;
   color: #6d6762;
   font-size: clamp(0.98rem, 3.8vw, 1.2rem);
-  padding: 0.95rem 1rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(45, 91, 79, 0.12);
-  box-shadow: 0 14px 28px rgba(39, 54, 49, 0.07);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-family: Arial, sans-serif;
 
   @media (min-width: 768px) {
     padding: 1.35rem 1.4rem;
@@ -68,20 +70,21 @@ const StepTitle = styled.h3`
   align-items: center;
   gap: 0.55rem;
   color: #224e43;
-  font-size: clamp(1.5rem, 6vw, 2.15rem);
+  font-size: clamp(1.8rem, 6vw, 3rem);
   margin-bottom: 0.25rem;
   line-height: 1.05;
   letter-spacing: -0.01em;
 `;
 
 const StepHeader = styled.div`
-  margin-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
 `;
 
 const StepHint = styled.p`
   color: #6b6259;
   font-size: 0.82rem;
   margin: 0.12rem 0 0.55rem;
+  font-family: Arial, sans-serif;
 `;
 
 const ActivityPill = styled.div`
@@ -90,9 +93,10 @@ const ActivityPill = styled.div`
   justify-content: center;
   text-align: center;
   padding: 0.55rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid rgba(45, 91, 79, 0.2);
-  background: rgba(255, 255, 255, 0.78);
+  border-radius: 0;
+  border: 0;
+  border-left: 2px solid #cf7046;
+  background: transparent;
   color: #245147;
   font-weight: 700;
   font-size: 0.88rem;
@@ -102,15 +106,12 @@ const ActivityPill = styled.div`
 `;
 
 const SummaryCard = styled.div`
-  background:
-    radial-gradient(circle at 100% -5%, rgba(214, 118, 70, 0.3), transparent 36%),
-    radial-gradient(circle at 0% 100%, rgba(35, 79, 68, 0.14), transparent 36%),
-    linear-gradient(170deg, #fbf3e8 0%, #f2e2cf 100%);
-  border: 1px solid rgba(45, 91, 79, 0.2);
-  padding: 1rem 0.95rem 1.05rem;
-  border-radius: 20px;
-  margin-bottom: 0.9rem;
-  box-shadow: 0 22px 40px rgba(35, 79, 68, 0.16);
+  background: #d9e7a8;
+  border: 0;
+  padding: 1.4rem;
+  border-radius: 0;
+  margin-bottom: 1.5rem;
+  box-shadow: none;
 `;
 
 const SummaryDate = styled.strong`
@@ -135,9 +136,10 @@ const PriceStrong = styled.span`
 `;
 
 const TimeNotice = styled.div`
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(45, 91, 79, 0.16);
-  border-radius: 16px;
+  background: transparent;
+  border-top: 1px solid rgba(45, 91, 79, 0.24);
+  border-bottom: 1px solid rgba(45, 91, 79, 0.24);
+  border-radius: 0;
   padding: 0.82rem 0.95rem;
   margin-bottom: 0.25rem;
   display: flex;
@@ -145,7 +147,7 @@ const TimeNotice = styled.div`
   justify-content: center;
   gap: 0.65rem;
   color: #1f4b40;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: none;
 
   svg {
     font-size: 1.2rem;
@@ -162,18 +164,17 @@ const TimeText = styled.span`
 const CalendarContainer = styled.div`
   max-width: 680px;
   margin: 0.85rem auto 0;
-  background: rgba(255, 255, 255, 0.95);
+  background: #faf6ed;
   padding: 1rem 0.92rem 1.1rem;
-  border-radius: 20px;
-  border: 1px solid rgba(45, 91, 79, 0.12);
-  box-shadow:
-    0 30px 55px rgba(24, 34, 31, 0.11),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border-radius: 0;
+  border-top: 1px solid rgba(45, 91, 79, 0.2);
+  border-bottom: 1px solid rgba(45, 91, 79, 0.2);
+  box-shadow: none;
 
   @media (min-width: 768px) {
     margin: 2rem auto;
     padding: 2.2rem;
-    border-radius: 30px;
+    border-radius: 0;
   }
 `;
 
@@ -186,7 +187,7 @@ const CustomCalendarWrapper = styled.div`
     max-width: 750px;
     font-size: 0.9rem;
     padding: 0.6rem;
-    border-radius: 16px;
+    border-radius: 0;
     background: transparent;
     border: none;
 
@@ -205,6 +206,13 @@ const CustomCalendarWrapper = styled.div`
     font-size: 1.2rem;
     color: #3f6b5a;
     background: none;
+
+    svg {
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin: 0 auto;
+    }
   }
 
   .react-calendar__month-view__weekdays {
@@ -230,7 +238,7 @@ const CustomCalendarWrapper = styled.div`
     align-items: center;
     justify-content: center;
     font-size: 0.95rem;
-    border-radius: 12px;
+    border-radius: 0;
     background: transparent;
     color: #4a4a4a;
     transition: all 0.2s ease;
@@ -268,20 +276,20 @@ const CustomCalendarWrapper = styled.div`
 `;
 
 const Button = styled.button`
-  background: linear-gradient(135deg, #1f4f43 0%, #2d6a59 60%, #d67646 150%);
-  color: white;
+  background: #173f35;
+  color: #fff;
   border: none;
   padding: 0.98rem 1.3rem;
-  border-radius: 999px;
+  border-radius: 0;
   font-weight: 800;
   font-size: 1rem;
   letter-spacing: 0.01em;
   cursor: pointer;
   margin-top: 0.45rem;
-  box-shadow: 0 14px 26px rgba(28, 69, 58, 0.28);
+  box-shadow: none;
 
   &:hover {
-    background: linear-gradient(135deg, #1c453a 0%, #295f50 60%, #cc6a3d 150%);
+    background: #cf7046;
   }
 
   &:disabled {
@@ -296,15 +304,17 @@ const Form = styled.form`
   display: flex;
   flex-direction: column;
   gap: 0.72rem;
-  max-width: 420px;
+  max-width: 520px;
   margin: 0.85rem auto 0.5rem;
 `;
 
 const Input = styled.input`
   padding: 0.96rem;
-  border-radius: 14px;
-  border: 1px solid rgba(45, 91, 79, 0.14);
-  background: rgba(255, 255, 255, 0.9);
+  min-height: 52px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(45, 91, 79, 0.35);
+  background: transparent;
   font-size: 1.02rem;
   color: #3f5f56;
 
@@ -583,7 +593,7 @@ const Reservas = () => {
         <SubText>
           {t("reservas.primeroExperiencia")}
         </SubText>
-        <Button onClick={() => navigate("/experiencias")}>
+        <Button onClick={() => navigate("/experiencias-ceramica-granollers")}>
           {t("reservas.verExperiencias")}
         </Button>
       </Section>
@@ -616,6 +626,10 @@ const Reservas = () => {
             <CustomCalendarWrapper>
               <Calendar
                 locale={i18n.language?.startsWith("ca") ? "ca-ES" : "es-ES"}
+                prevLabel={<ChevronLeft aria-label="Mes anterior" />}
+                nextLabel={<ChevronRight aria-label="Mes siguiente" />}
+                prev2Label={<ChevronsLeft aria-label="Año anterior" />}
+                next2Label={<ChevronsRight aria-label="Año siguiente" />}
                 onChange={(value) => {
                   setFecha(value);
                   setStep(2);
@@ -648,6 +662,7 @@ const Reservas = () => {
             <Form onSubmit={handleSubmit} noValidate>
               <Input
                 type="text"
+                aria-label={t("reservas.placeholderNombreCorto")}
                 placeholder={t("reservas.placeholderNombreCorto")}
                 value={formData.nombre}
                 onChange={(e) => handleInputChange("nombre", e.target.value)}
@@ -663,6 +678,7 @@ const Reservas = () => {
 
               <Input
                 type="email"
+                aria-label={t("reservas.placeholderEmailCorto")}
                 placeholder={t("reservas.placeholderEmailCorto")}
                 value={formData.email}
                 onChange={(e) => handleInputChange("email", e.target.value)}
@@ -678,6 +694,7 @@ const Reservas = () => {
 
               <Input
                 type="tel"
+                aria-label={t("reservas.placeholderTelefonoCorto")}
                 placeholder={t("reservas.placeholderTelefonoCorto")}
                 value={formData.telefono}
                 onChange={(e) => handleInputChange("telefono", e.target.value)}

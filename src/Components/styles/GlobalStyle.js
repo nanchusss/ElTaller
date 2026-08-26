@@ -3,12 +3,13 @@ import "normalize.css";
 
 const GlobalStyle = createGlobalStyle`
   :root {
-    --color-bg: #f7f0e6;
-    --color-surface: #fffaf3;
+    --color-bg: #f3ecdf;
+    --color-surface: #faf6ed;
     --color-surface-2: #fff;
-    --color-primary: #2d5b4f;
+    --color-primary: #173f35;
     --color-secondary: #cfb07a;
-    --color-accent: #d67646;
+    --color-accent: #cf7046;
+    --color-fresh: #d9e7a8;
     --color-text: #212121;
     --color-muted: #6f665d;
     --color-border: rgba(45, 91, 79, 0.16);
@@ -24,14 +25,12 @@ const GlobalStyle = createGlobalStyle`
 
   body {
     font-family: "Fraunces", serif;
-    background:
-      radial-gradient(circle at 10% -10%, rgba(207, 176, 122, 0.2), transparent 38%),
-      radial-gradient(circle at 100% 0%, rgba(214, 118, 70, 0.12), transparent 32%),
-      var(--color-bg);
+    background: var(--color-bg);
     color: var(--color-text);
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: hidden;
   }
 
   h1, h2, h3 {
@@ -59,6 +58,20 @@ const GlobalStyle = createGlobalStyle`
     cursor: pointer;
     border-radius: 12px;
     transition: all 0.2s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   /* botón primario */

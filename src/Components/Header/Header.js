@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { FiArrowUpRight } from "react-icons/fi";
+import { ArrowUpRight } from "lucide-react";
 import LanguageSwitcher from "../Botones/Botones";
 import logo from "../Home/Images/ELTALLERLOGO.png";
 
@@ -142,7 +142,7 @@ const MobileLink = styled(NavLink)`
   &.active { color: #b45331; }
 `;
 
-const MobileArrow = styled(FiArrowUpRight)`
+const MobileArrow = styled(ArrowUpRight)`
   width: .95rem;
   height: .95rem;
   flex-shrink: 0;

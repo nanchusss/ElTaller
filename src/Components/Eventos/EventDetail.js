@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { NavLink, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
-import { FiArrowUpRight } from "react-icons/fi";
+import { ArrowUpRight } from "lucide-react";
 import team from "./images/evento1.jpeg";
 import birthday from "./images/evento2.png";
 import privateEvent from "./images/evento3.png";
@@ -38,7 +38,7 @@ const Info=styled.div`align-self:end;`;
 const Text=styled.p`color:#5d625d;font:1rem/1.75 Arial,sans-serif;`;
 const Fact=styled.p`padding:1rem 0;border-top:1px solid rgba(23,63,53,.28);color:#173f35;font:700 .76rem/1.45 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;`;
 const CTA=styled(NavLink)`width:fit-content;display:inline-flex;align-items:center;gap:2rem;margin-top:2rem;padding:.9rem 1rem;background:#173f35;color:#fff;font:700 .75rem/1 Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;&:hover{background:#cf7046;color:#fff;}`;
-const CTAArrow=styled(FiArrowUpRight)`width:1rem;height:1rem;flex-shrink:0;`;
+const CTAArrow=styled(ArrowUpRight)`width:1rem;height:1rem;flex-shrink:0;`;
 
 const EventDetail=({ slug })=>{
   const { i18n }=useTranslation();

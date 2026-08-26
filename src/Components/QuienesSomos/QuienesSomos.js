@@ -3,11 +3,11 @@ import styled, { keyframes } from "styled-components";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet";
-import { FiArrowDownRight, FiArrowUpRight } from "react-icons/fi";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import taller from "../Home/Images/tallerestanteria.jpeg";
 import manos from "../Home/Images/clientapintando.jpeg";
 import jarra from "../Home/Images/jarraconceramicos.jpeg";
-import familia from "../Home/Images/familiapintando.jpeg";
+import familia from "./images/tres-generaciones-peluche.png";
 
 const reveal = keyframes`
   from { opacity: 0; transform: translateY(42px); }
@@ -116,7 +116,7 @@ const LeadRow = styled.div`
   animation: ${reveal} 0.9s 0.2s both;
 `;
 
-const LeadArrow = styled(FiArrowDownRight)`
+const LeadArrow = styled(ArrowDownRight)`
   width: 2.4rem;
   height: 2.4rem;
   color: var(--clay);
@@ -200,7 +200,7 @@ const Marquee = styled.div`
 const MarqueeTrack = styled.div`
   width: max-content;
   display: flex;
-  animation: ${marquee} 24s linear infinite;
+  animation: ${marquee} 32s linear infinite;
   will-change: transform;
 
   span {
@@ -212,16 +212,19 @@ const MarqueeTrack = styled.div`
 `;
 
 const Manifesto = styled.section`
-  position: relative;
   width: min(100%, 1400px);
   margin: 0 auto;
   padding: clamp(5rem, 12vw, 11rem) clamp(1rem, 5vw, 5rem);
+
+  @media (max-width: 1100px) {
+    padding-top: 4.5rem;
+    padding-bottom: 5.5rem;
+  }
 `;
 
 const Number = styled.span`
-  position: absolute;
-  top: clamp(5rem, 12vw, 11rem);
-  left: clamp(1rem, 5vw, 5rem);
+  display: block;
+  margin-bottom: 1.8rem;
   color: var(--clay);
   font-family: Arial, sans-serif;
   font-size: 0.75rem;
@@ -238,6 +241,11 @@ const Statement = styled.p`
   text-wrap: balance;
 
   strong { color: var(--clay); font-weight: 500; }
+
+  @media (max-width: 1100px) {
+    max-width: 13ch;
+    margin-left: 0;
+  }
 
   @supports (animation-timeline: view()) {
     animation: ${reveal} both;
@@ -443,7 +451,7 @@ const Action = styled(NavLink)`
   &:hover { transform: translateY(-4px); background: #fff8ed; color: var(--forest); }
 `;
 
-const ActionArrow = styled(FiArrowUpRight)`
+const ActionArrow = styled(ArrowUpRight)`
   width: 1.1rem;
   height: 1.1rem;
   flex-shrink: 0;
@@ -494,7 +502,7 @@ const QuienesSomos = () => {
       </Manifesto>
 
       <Story>
-        <StickyImage><img src={familia} alt="Historia familiar y creatividad compartida" /></StickyImage>
+        <StickyImage><img src={familia} alt="Abuela, madre y nieta pintando cerámica juntas" /></StickyImage>
         <StoryCopy>
           <StoryKicker>02 — {t("quienes.bloque2Titulo")}</StoryKicker>
           <StoryTitle>Tres generaciones unidas por el arte.</StoryTitle>

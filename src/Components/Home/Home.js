@@ -3,8 +3,7 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet";
-import { FiArrowUpRight } from "react-icons/fi";
-import { Palette, Paintbrush, Coffee, Plus, X } from "lucide-react";
+import { ArrowUpRight, Palette, Paintbrush, Coffee, Plus, X } from "lucide-react";
 import bannerVideo from "./Images/videoeltallerdefinitivo-web.mp4";
 import painting from "./Images/clientapintando.jpeg";
 import event from "./Images/mujeresceramicayvino.png";
@@ -155,7 +154,7 @@ const PrimaryLink = styled(NavLink)`
   &:hover { background: #fff; color: var(--ink); transform: translateY(-3px); }
 `;
 
-const LinkArrow = styled(FiArrowUpRight)`
+const LinkArrow = styled(ArrowUpRight)`
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
@@ -887,6 +886,22 @@ const Home = () => {
       acceptedAnswer: { "@type": "Answer", text: answer },
     })),
   };
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "ArtsAndEntertainment"],
+    name: "El Taller de Aguaymanto",
+    url: siteUrl,
+    image: `${siteUrl}/logo.png`,
+    description: seo.description,
+    telephone: "+34683704011",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Vilanova del Vallès",
+      addressRegion: "Barcelona",
+      addressCountry: "ES",
+    },
+    sameAs: ["https://www.instagram.com/eltaller.artes"],
+  };
 
   const trimVideo = (e) => {
     const video = e.currentTarget;
@@ -910,7 +925,12 @@ const Home = () => {
         <meta property="og:description" content={seo.description} />
         <meta property="og:locale" content={seo.locale} />
         <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="El Taller de Aguaymanto" />
+        <meta property="og:url" content={`${siteUrl}/`} />
+        <meta property="og:image" content={`${siteUrl}/logo.png`} />
+        <meta name="twitter:card" content="summary" />
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
       </Helmet>
 
       <Hero>

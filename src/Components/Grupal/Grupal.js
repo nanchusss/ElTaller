@@ -10,7 +10,7 @@ const Section = styled.section`
   text-align: center;
 `;
 
-const Title = styled.h2`
+const Title = styled.h1`
   font-size: 2.5rem;
   color: #5a7263;
   font-family: "Playfair Display", serif;

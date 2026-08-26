@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { FaRobot } from "react-icons/fa";
+import { Bot } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 /* --- STYLES (igual que tenías) --- */
@@ -168,6 +168,8 @@ const AsistenteIA = () => {
     duracion: t("asistente.respuestas.duracion"),
     acompanar: t("asistente.respuestas.acompanar"),
     comida: t("asistente.respuestas.comidaBebida"),
+    incluye: t("asistente.respuestas.queIncluye"),
+    ubicacion: t("asistente.respuestas.ubicacion"),
   };
 
   const matchers = {
@@ -180,6 +182,8 @@ const AsistenteIA = () => {
     duracion: ["cuanto dura", "quant dura", "duracion", "durada"],
     acompanar: ["puedo llevar a alguien", "puc portar algu", "acompanado", "acompanyat"],
     comida: ["hay comida o bebida", "hi ha menjar o beguda", "bebida", "beguda"],
+    incluye: ["que incluye", "que esta incluido", "que inclou", "incluido", "inclos"],
+    ubicacion: ["donde estais", "donde esta", "ubicacion", "on sou", "on esta", "adreca"],
   };
 
   const getResponseByInput = (texto) => {
@@ -214,6 +218,8 @@ const AsistenteIA = () => {
     { key: "duracion", label: t("asistente.opciones.7") },
     { key: "acompanar", label: t("asistente.opciones.8") },
     { key: "comida", label: t("asistente.opciones.9") },
+    { key: "incluye", label: t("asistente.opciones.10") },
+    { key: "ubicacion", label: t("asistente.opciones.11") },
   ];
 
   const handleOptionClick = (option) => {
@@ -224,7 +230,7 @@ const AsistenteIA = () => {
   return (
     <>
       <ToggleButton onClick={() => setIsOpen(!isOpen)}>
-        <FaRobot />
+        <Bot size={18} strokeWidth={1.7} />
         <ToggleLabel>{isOpen ? t("asistente.cerrar") : t("asistente.ayuda")}</ToggleLabel>
       </ToggleButton>
 

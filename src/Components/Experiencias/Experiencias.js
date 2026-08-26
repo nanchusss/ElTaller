@@ -4,7 +4,7 @@ import { NavLink } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import { FaCheckCircle, FaClock, FaUsers, FaStar } from "react-icons/fa";
-import { FiArrowUpRight } from "react-icons/fi";
+import { ArrowUpRight } from "lucide-react";
 import pintura from "./Images/pintando2.jpeg";
 import vino from "./Images/ceramica.png";
 import vino1 from "./Images/vino.png";
@@ -271,7 +271,7 @@ const CTAButton = styled(NavLink)`
   }
 `;
 
-const CTAArrow = styled(FiArrowUpRight)`
+const CTAArrow = styled(ArrowUpRight)`
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
