@@ -4,6 +4,7 @@ import { NavLink } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import { FaCheckCircle, FaClock, FaUsers, FaStar } from "react-icons/fa";
+import { FiArrowUpRight } from "react-icons/fi";
 import pintura from "./Images/pintando2.jpeg";
 import vino from "./Images/ceramica.png";
 import vino1 from "./Images/vino.png";
@@ -19,35 +20,23 @@ const rise = keyframes`
   }
 `;
 
-const shimmer = keyframes`
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(130%);
-  }
-`;
-
 const Wrapper = styled.section`
-  padding: 2.6rem 1rem 3rem;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(214, 118, 70, 0.16), transparent 35%),
-    radial-gradient(circle at 0% 30%, rgba(45, 91, 79, 0.13), transparent 30%),
-    #f6efe5;
+  padding: 7rem 1rem 5rem;
+  background: #f3ecdf;
 
   @media (min-width: 900px) {
-    padding: 4.3rem 1.4rem 4.5rem;
+    padding: 10rem 4vw 8rem;
   }
 `;
 
 const Container = styled.div`
-  max-width: 1180px;
+  max-width: 1440px;
   margin: 0 auto;
 `;
 
 const Hero = styled.div`
-  text-align: center;
-  margin-bottom: 1.65rem;
+  text-align: left;
+  margin-bottom: clamp(4rem, 9vw, 9rem);
   animation: ${rise} 0.55s ease both;
 `;
 
@@ -55,7 +44,10 @@ const Eyebrow = styled.p`
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.76rem;
+  font-family: Arial, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: .16em;
   text-transform: uppercase;
   color: #6f6256;
 `;
@@ -63,72 +55,83 @@ const Eyebrow = styled.p`
 const Title = styled.h1`
   margin-top: 0.55rem;
   color: #204a3f;
-  font-size: clamp(2.3rem, 8.4vw, 4.1rem);
-  line-height: 0.98;
+  max-width: 9ch;
+  font-size: clamp(3.8rem, 11vw, 9rem);
+  font-weight: 450;
+  line-height: .82;
+  letter-spacing: -.065em;
   text-wrap: balance;
 `;
 
 const Subtitle = styled.p`
-  margin: 0.85rem auto 0;
+  margin: 1.5rem 0 0 auto;
   color: #5f5750;
   max-width: 42ch;
-  font-size: clamp(1rem, 4.2vw, 1.3rem);
-  line-height: 1.5;
+  font-family: Arial, sans-serif;
+  font-size: clamp(1rem, 3.8vw, 1.25rem);
+  line-height: 1.6;
 `;
 
 const Perks = styled.div`
-  margin: 1.2rem auto 0;
+  margin: 1.5rem 0 0 auto;
   display: flex;
   gap: 0.55rem;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
+  max-width: 42rem;
 `;
 
 const Perk = styled.span`
-  border: 1px solid rgba(45, 91, 79, 0.16);
-  background: rgba(255, 255, 255, 0.58);
+  border: 0;
+  border-left: 1px solid rgba(45, 91, 79, 0.3);
+  background: transparent;
   color: #2d5b4f;
   font-size: 0.83rem;
-  border-radius: 999px;
-  padding: 0.35rem 0.72rem;
+  border-radius: 0;
+  padding: 0 0 0 .6rem;
+  font-family: Arial, sans-serif;
 `;
 
 const Grid = styled.div`
   display: grid;
-  gap: 1rem;
-
-  @media (min-width: 920px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.2rem;
-  }
+  gap: 0;
 `;
 
 const Card = styled.article`
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 252, 247, 0.93) 100%);
-  border: 1px solid rgba(45, 91, 79, 0.15);
-  border-radius: 14px;
+  background: transparent;
+  border-top: 1px solid rgba(23, 63, 53, .28);
+  border-radius: 0;
   overflow: hidden;
-  box-shadow: 0 18px 36px rgba(24, 28, 26, 0.1);
+  box-shadow: none;
   display: grid;
   grid-template-rows: auto 1fr;
   position: relative;
   animation: ${rise} 0.5s ease both;
   animation-delay: ${(props) => `${props.$delay || 0}s`};
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  padding: 2rem 0;
+  transition: padding-left 0.3s ease;
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 24px 42px rgba(24, 28, 26, 0.15);
+    transform: none;
+  }
+
+  @media (min-width: 920px) {
+    grid-template-columns: minmax(320px, .8fr) minmax(0, 1.2fr);
+    grid-template-rows: 1fr;
+    gap: clamp(3rem, 7vw, 8rem);
+    padding: 4rem 0;
   }
 `;
 
 const ImageWrap = styled.div`
   position: relative;
-  height: 220px;
+  height: auto;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
 
   @media (min-width: 920px) {
-    height: 250px;
+    height: min(60vw, 580px);
+    aspect-ratio: auto;
   }
 `;
 
@@ -139,42 +142,45 @@ const CardImage = styled.img`
 `;
 
 const Glow = styled.div`
-  position: absolute;
-  inset: auto -40% -65% -40%;
-  height: 90%;
-  background: radial-gradient(circle, rgba(214, 118, 70, 0.42) 0%, rgba(214, 118, 70, 0) 70%);
+  display: none;
 `;
 
 const CardBadge = styled.span`
   position: absolute;
   top: 0.8rem;
   left: 0.8rem;
-  border-radius: 999px;
+  border-radius: 0;
   padding: 0.33rem 0.7rem;
-  background: rgba(14, 25, 21, 0.7);
+  background: #d9e7a8;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #f4e8d5;
+  color: #173f35;
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 `;
 
 const CardBody = styled.div`
-  padding: 1rem 0.95rem 1.05rem;
+  padding: 1.5rem 0 0;
   display: grid;
   gap: 0.85rem;
+  align-content: center;
+  @media (min-width: 920px) { padding: 0; }
 `;
 
 const CardTitle = styled.h3`
   color: #204a3f;
-  font-size: clamp(1.45rem, 5.6vw, 1.95rem);
-  line-height: 1.06;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 450;
+  line-height: .9;
+  letter-spacing: -.05em;
 `;
 
 const CardPitch = styled.p`
   color: #5f5750;
-  font-size: 1.02rem;
-  line-height: 1.45;
+  max-width: 37rem;
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
 `;
 
 const Meta = styled.div`
@@ -189,10 +195,12 @@ const MetaItem = styled.span`
   gap: 0.3rem;
   font-size: 0.8rem;
   color: #345f53;
-  border: 1px solid rgba(45, 91, 79, 0.16);
-  border-radius: 999px;
-  padding: 0.3rem 0.55rem;
-  background: rgba(45, 91, 79, 0.05);
+  border: 0;
+  border-bottom: 1px solid rgba(45, 91, 79, 0.2);
+  border-radius: 0;
+  padding: 0.3rem 0;
+  background: transparent;
+  font-family: Arial, sans-serif;
 `;
 
 const BulletList = styled.ul`
@@ -210,6 +218,7 @@ const Bullet = styled.li`
   color: #5f5750;
   font-size: 0.96rem;
   line-height: 1.4;
+  font-family: Arial, sans-serif;
 
   svg {
     margin-top: 0.15rem;
@@ -220,7 +229,7 @@ const Bullet = styled.li`
 const PriceRow = styled.div`
   margin-top: 0.2rem;
   padding-top: 0.65rem;
-  border-top: 1px dashed rgba(45, 91, 79, 0.2);
+  border-top: 1px solid rgba(45, 91, 79, 0.2);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -242,31 +251,30 @@ const PriceHint = styled.span`
 const CTAButton = styled(NavLink)`
   margin-top: 0.25rem;
   width: 100%;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
   padding: 0.85rem 0.9rem;
-  color: #fff;
-  background: linear-gradient(130deg, #d67646 0%, #c55f34 100%);
-  border-radius: 11px;
+  color: #173f35;
+  background: #d9e7a8;
+  border-radius: 0;
   font-size: 1.04rem;
-  font-weight: 800;
+  font-family: Arial, sans-serif;
+  font-weight: 700;
   letter-spacing: 0.01em;
-  position: relative;
-  overflow: hidden;
-
-  &::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 40%;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0) 100%);
-    animation: ${shimmer} 2.2s ease-in-out infinite;
-  }
+  text-decoration: none;
 
   &:hover {
-    color: #fff;
-    filter: brightness(1.03);
+    color: #173f35;
+    background: #fff;
   }
+`;
+
+const CTAArrow = styled(FiArrowUpRight)`
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 `;
 
 const FooterCta = styled.div`
@@ -548,6 +556,7 @@ const Experiencias = () => {
 
                   <CTAButton to="/reservas" onClick={() => guardarExperiencia(experience.data)}>
                     {copy.cta}
+                    <CTAArrow aria-hidden="true" />
                   </CTAButton>
                 </CardBody>
               </Card>

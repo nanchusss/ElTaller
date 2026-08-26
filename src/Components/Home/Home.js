@@ -1,1032 +1,956 @@
 import styled, { keyframes } from "styled-components";
-import { useState, useEffect, useRef } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import pintando from "./Images/clientapintando.jpeg";
-import AvisoPopup from "../AvisoPopup/AvisoPopup";
-import estanteria1 from "./Images/tallerestanteria.jpeg";
-import taller1 from "./Images/taller2.jpeg";
-import taller2 from "./Images/taller3.jpeg";
-import taller3 from "./Images/tallerbonito.jpeg";
-import taller4 from "./Images/tallervacio2.jpeg";
-import taza from "./Images/taza.jpg.webp";
-import evento2 from "./Images/cumpleanosinfantil.png";
-import evento3 from "./Images/mujeresceramicayvino.png";
-import bannerVideo from "./Images/videoeltallerdefinitivo-web.mp4";
-import AsistenteIA from "../Asistente/Asistente";
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet";
+import { FiArrowUpRight } from "react-icons/fi";
+import { Palette, Paintbrush, Coffee, Plus, X } from "lucide-react";
+import bannerVideo from "./Images/videoeltallerdefinitivo-web.mp4";
+import painting from "./Images/clientapintando.jpeg";
+import event from "./Images/mujeresceramicayvino.png";
+import gift from "./Images/taza.jpg.webp";
+import studio from "./Images/tallerestanteria.jpeg";
+import detail from "./Images/jarraconceramicos.jpeg";
+import group from "./Images/familiapintando.jpeg";
+import space from "./Images/tallervacio4.jpeg";
+import trayFlowers from "./Images/PiezasCreadas/bandeja-flores.jpg";
+import greenPlate from "./Images/PiezasCreadas/plato-geometrico-verde.jpg";
+import colourfulPlate from "./Images/PiezasCreadas/plato-colorido.jpg";
+import finishedPieces from "./Images/PiezasCreadas/piezas-terminadas.jpg";
+import paintedGlasses from "./Images/PiezasCreadas/vasos-pintados.jpg";
+import pinkBowl from "./Images/PiezasCreadas/cuenco-rosa-lunares.jpg";
+import blueBowl from "./Images/PiezasCreadas/cuenco-azul.jpg";
+import tableCeramics from "./Images/PiezasCreadas/ceramica-en-mesa.jpg";
+import brushProcess from "./Images/PiezasCreadas/proceso-pincel-ceramica.jpg";
+import whalePlate from "./Images/PiezasCreadas/plato-ballena.jpg";
+import paintedPlates from "./Images/PiezasCreadas/platos-pintados.jpg";
+import ceramicProcessOne from "./Images/PiezasCreadas/proceso-ceramica-uno.jpg";
+import ceramicProcessTwo from "./Images/PiezasCreadas/proceso-ceramica-dos.jpg";
+import decoratingPlate from "./Images/PiezasCreadas/decorando-plato.jpg";
+import ceramicPalette from "./Images/PiezasCreadas/paleta-ceramica.jpg";
+import kilnWhalePlate from "./Images/PiezasCreadas/plato-ballena-horno.jpg";
+import handPinkBowl from "./Images/PiezasCreadas/cuenco-rosa-en-mano.jpg";
+import studioInterior from "./Images/PiezasCreadas/cuenco-azul-estanteria.jpg";
+import studioShelves from "./Images/PiezasCreadas/cuenco-rosa-estanteria.jpg";
+import lemonPlate from "./Images/PiezasCreadas/plato-limones.jpg";
+import shelfWhalePlate from "./Images/PiezasCreadas/plato-ballena-estanteria.jpg";
+import paintingCeramicsVideo from "./Images/PiezasCreadas/pintando-ceramica.mp4";
+import finishedVaseVideo from "./Images/PiezasCreadas/jarron-terminado.mp4";
+import finishedCupVideo from "./Images/PiezasCreadas/taza-terminada.mp4";
 
-const fadeUp = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+const enter = keyframes`
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
+
+const drift = keyframes`
+  to { transform: translateX(-50%); }
+`;
+
+const Main = styled.main`
+  --ink: #173f35;
+  --paper: #f3ecdf;
+  --light: #faf6ed;
+  --clay: #cf7046;
+  --fresh: #d9e7a8;
+  background: var(--paper);
+  overflow: hidden;
 `;
 
 const Hero = styled.section`
-  min-height: calc(100svh - 92px);
+  min-height: 100svh;
   position: relative;
-  overflow: hidden;
   isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  padding: 7.5rem 1rem 2rem;
+  color: #fff;
+
+  @media (min-width: 760px) { padding: 9rem 4vw 4rem; }
 `;
 
-const Video = styled.video`
+const HeroVideo = styled.video`
   position: absolute;
   inset: 0;
+  z-index: -3;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 54% center;
 `;
 
-const Overlay = styled.div`
+const HeroShade = styled.div`
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20, 23, 21, 0.28) 0%, rgba(20, 23, 21, 0.54) 70%, rgba(20, 23, 21, 0.62) 100%);
+  z-index: -2;
+  background:
+    linear-gradient(180deg, rgba(12, 24, 20, .18), rgba(12, 24, 20, .08) 35%, rgba(12, 24, 20, .77)),
+    linear-gradient(90deg, rgba(12, 24, 20, .25), transparent 70%);
 `;
 
-const HeroContent = styled.div`
-  position: relative;
-  z-index: 2;
-  min-height: calc(100svh - 92px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+const HeroGrid = styled.div`
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  display: grid;
+  gap: 2rem;
+  align-items: end;
+  @media (min-width: 850px) { grid-template-columns: 1.4fr .6fr; }
+`;
+
+const HeroCopy = styled.div`
+  animation: ${enter} .9s ease both;
+`;
+
+const Label = styled.p`
+  color: inherit;
+  font-family: Arial, sans-serif;
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+`;
+
+const HeroTitle = styled.h1`
+  max-width: 8ch;
+  margin-top: .85rem;
   color: #fff;
-  text-align: center;
-  padding: 2.4rem 1.2rem 2rem;
+  font-size: clamp(4.2rem, 17vw, 10.5rem);
+  font-weight: 450;
+  line-height: .79;
+  letter-spacing: -.07em;
 `;
 
-const Title = styled.h1`
-  color: #fff;
-  font-size: clamp(3.4rem, 11vw, 8.2rem);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+const HeroMeta = styled.div`
+  display: grid;
+  gap: 1.35rem;
+  animation: ${enter} .9s .14s ease both;
 `;
 
-const Subtitle = styled.p`
-  font-size: clamp(1.55rem, 5vw, 2.15rem);
-  color: rgba(255, 255, 255, 0.95);
-  margin-top: 1.1rem;
-  max-width: 18ch;
-  line-height: 1.25;
+const HeroLead = styled.p`
+  max-width: 28ch;
+  color: rgba(255,255,255,.9);
+  font-size: clamp(1.12rem, 3.8vw, 1.45rem);
+  line-height: 1.42;
   text-wrap: pretty;
 `;
 
-const CTA = styled(NavLink)`
-  margin-top: 1.8rem;
-  padding: 1rem 2rem;
-  border-radius: 999px;
-  background: #d67646;
-  color: white;
-  text-decoration: none;
-  font-size: clamp(1rem, 4vw, 1.32rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  box-shadow: 0 12px 22px rgba(214, 118, 70, 0.32);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-
-  &:hover {
-    background: #c96737;
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 16px 30px rgba(214, 118, 70, 0.35);
-  }
-`;
-
-const Section = styled.section`
-  background: transparent;
-  padding: 3.5rem 1rem;
-
-  @media (min-width: 768px) {
-    padding: 5rem 1.5rem;
-  }
-`;
-
-const CardsWrapper = styled.div`
-  max-width: 1140px;
-  margin: 0 auto;
-  display: grid;
-  gap: 1rem;
-
-  @media (min-width: 768px) {
-    gap: 1.35rem;
-  }
-`;
-
-const Card = styled.article`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.15rem;
-  align-items: center;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(214, 118, 70, 0.15), transparent 35%),
-    #fffaf3;
-  border: 1px solid rgba(45, 91, 79, 0.14);
-  border-radius: 14px;
-  padding: 0.85rem;
-  box-shadow: 0 18px 34px rgba(21, 26, 24, 0.1);
-  overflow: hidden;
-  position: relative;
-  opacity: 0;
-  transform: translateY(28px);
-  animation: ${fadeUp} 0.75s ease forwards;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #2d5b4f 0%, #d67646 55%, rgba(214, 118, 70, 0.3) 100%);
-  }
-
-  &:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-
-  &:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-
-  @media (min-width: 900px) {
-    grid-template-columns: 1fr 1fr;
-    gap: 1.4rem;
-    padding: 0.95rem;
-
-    &:nth-child(even) img {
-      order: 2;
-    }
-
-    &:nth-child(even) div {
-      order: 1;
-    }
-  }
-`;
-
-const CardImage = styled.img`
-  width: 100%;
-  height: clamp(250px, 42vw, 430px);
-  object-fit: cover;
-  border-radius: 11px;
-`;
-
-const CardText = styled.div`
-  display: grid;
-  align-content: center;
-  gap: 0.75rem;
-  padding: 0.55rem;
-`;
-
-const CardTag = styled.span`
+const PrimaryLink = styled(NavLink)`
+  width: fit-content;
+  min-height: 48px;
   display: inline-flex;
   align-items: center;
-  justify-self: start;
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  color: #2d5b4f;
-  border: 1px solid rgba(45, 91, 79, 0.2);
-  background: rgba(255, 255, 255, 0.58);
-  border-radius: 999px;
-  padding: 0.27rem 0.58rem;
-`;
-
-const CardTitle = styled.h3`
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
-  line-height: 1.05;
-  text-wrap: balance;
-`;
-
-const CardDesc = styled.p`
-  color: #635d56;
-  font-size: clamp(1.02rem, 3.95vw, 1.28rem);
-  line-height: 1.45;
-`;
-
-const CardButton = styled(NavLink)`
-  justify-self: start;
-  margin-top: 0.2rem;
-  padding: 0.82rem 1.35rem;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #2d5b4f 0%, #24473e 100%);
-  color: #fff;
-  font-size: 1rem;
+  gap: 2rem;
+  padding: .85rem 1rem;
+  background: var(--fresh);
+  border: 1px solid var(--fresh);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  font-size: .76rem;
   font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.2s ease, background 0.2s ease;
-
-  &:hover {
-    background: linear-gradient(135deg, #24473e 0%, #1e3933 100%);
-    color: #fff;
-    transform: translateY(-1px);
-  }
-
-  @media (max-width: 899px) {
-    justify-self: center;
-  }
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+  &:hover { background: #fff; color: var(--ink); transform: translateY(-3px); }
 `;
 
-const HowSection = styled.section`
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 2.4rem 1rem 1.5rem;
-  border-radius: 14px;
-  background:
-    radial-gradient(circle at 12% 6%, rgba(214, 118, 70, 0.18), transparent 28%),
-    radial-gradient(circle at 100% 0%, rgba(33, 80, 69, 0.2), transparent 42%),
-    linear-gradient(160deg, #f6ebdc 0%, #f2decb 100%);
-  border: 1px solid rgba(35, 79, 68, 0.16);
-  box-shadow: 0 26px 40px rgba(24, 29, 27, 0.14);
-  position: relative;
+const LinkArrow = styled(FiArrowUpRight)`
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+`;
+
+const LocationLine = styled.div`
   overflow: hidden;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 1.3rem;
-    left: 1rem;
-    width: 62px;
-    height: 2px;
-    background: #d67646;
-    border-radius: 99px;
-    opacity: 0.95;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    right: -32px;
-    top: -32px;
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    background: rgba(35, 79, 68, 0.08);
-  }
-
-  @media (min-width: 768px) {
-    padding: 3rem 2.8rem 2.4rem;
-
-    &::before {
-      left: 2.8rem;
-      top: 1.8rem;
-      width: 78px;
-    }
-
-    &::after {
-      right: -40px;
-      top: -40px;
-      width: 170px;
-      height: 170px;
-    }
-  }
+  padding: .8rem 0;
+  border-bottom: 1px solid rgba(23,63,53,.25);
+  background: var(--fresh);
 `;
 
-const HowHeader = styled.div`
-  text-align: left;
-  margin: 0.6rem 0 1.6rem;
-
-  @media (max-width: 767px) {
-    text-align: center;
-  }
-`;
-
-const HowEyebrow = styled.p`
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #7f6a57;
-  margin-bottom: 0.45rem;
+const MovingLine = styled.div`
+  width: max-content;
+  display: flex;
+  animation: ${drift} 52s linear infinite;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  font-size: .72rem;
   font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  > span {
+    display: flex;
+    align-items: center;
+  }
+
+  i {
+    display: inline-flex;
+    align-items: center;
+    gap: .7rem;
+    margin-right: 1.7rem;
+    font-style: normal;
+  }
+
+  svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: #5f806f;
+    stroke-width: 1.6;
+  }
 `;
 
-const HowTitle = styled.h2`
-  font-size: clamp(2rem, 8.5vw, 3.45rem);
-  color: #234f44;
-  line-height: 1.03;
+const Intro = styled.section`
+  width: min(100%, 1440px);
+  margin: auto;
+  padding: 3.75rem 1rem 4.5rem;
+  @media (min-width: 760px) {
+    padding: clamp(7rem, 11vw, 11rem) 4vw;
+  }
+`;
+
+const IntroText = styled.p`
+  max-width: 18ch;
+  margin-left: auto;
+  margin-top: 1.25rem;
+  color: var(--ink);
+  font-size: clamp(2rem, 8.6vw, 6.3rem);
+  line-height: 1.035;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+
+  em {
+    display: block;
+    margin-top: 1rem;
+    color: var(--clay);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  @media (min-width: 760px) {
+    margin-top: 1.75rem;
+    font-size: clamp(3.8rem, 6.4vw, 6.3rem);
+    line-height: .99;
+  }
+`;
+
+const Paths = styled.section`
+  width: min(100%, 1440px);
+  margin: auto;
+  padding: 0 1rem clamp(5rem, 10vw, 10rem);
+  @media (min-width: 760px) { padding-inline: 4vw; }
+`;
+
+const Path = styled.article`
+  display: grid;
+  gap: 1.5rem;
+  padding: 2.4rem 0;
+  border-top: 1px solid rgba(23,63,53,.28);
+
+  @media (min-width: 820px) {
+    grid-template-columns: 46% 1fr;
+    gap: clamp(3rem, 8vw, 9rem);
+    padding: 5rem 0;
+    &:nth-child(even) figure { order: 2; }
+  }
+`;
+
+const PathImage = styled.figure`
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #d8ccbb;
+
+  img, video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .8s cubic-bezier(.2,.7,.2,1);
+  }
+  ${Path}:hover & img { transform: scale(1.025); }
+`;
+
+const PathIndex = styled.span`
+  position: absolute;
+  top: .8rem;
+  left: .8rem;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: var(--light);
+  color: var(--ink);
+  border-radius: 50%;
+  font-family: Arial, sans-serif;
+  font-size: .68rem;
+`;
+
+const PathCopy = styled.div`
+  align-self: center;
+`;
+
+const PathTitle = styled.h2`
+  margin-top: .8rem;
+  color: var(--ink);
+  font-size: clamp(2.7rem, 7vw, 6.4rem);
+  font-weight: 450;
+  line-height: .9;
+  letter-spacing: -.055em;
   text-wrap: balance;
 `;
 
-const HowSubtitle = styled.p`
-  margin-top: 0.65rem;
-  font-size: clamp(1.04rem, 4vw, 1.24rem);
-  color: #5b534b;
-  max-width: 36ch;
-  line-height: 1.5;
-
-  @media (max-width: 767px) {
-    margin-left: auto;
-    margin-right: auto;
-  }
+const PathText = styled.p`
+  max-width: 34rem;
+  margin-top: 1.3rem;
+  color: #5d625d;
+  font-family: Arial, sans-serif;
+  font-size: clamp(.98rem, 1.6vw, 1.16rem);
+  line-height: 1.7;
 `;
 
-const StepsGrid = styled.ol`
+const TextLink = styled(NavLink)`
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.7rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+`;
+
+const Process = styled.section`
+  padding: clamp(4.5rem, 10vw, 9rem) 1rem;
+  background: var(--ink);
+  color: #f8f1e6;
+  @media (min-width: 760px) { padding-inline: 4vw; }
+`;
+
+const ProcessInner = styled.div`
+  width: min(100%, 1440px);
+  margin: auto;
+`;
+
+const ProcessTitle = styled.h2`
+  max-width: 11ch;
+  margin-top: 1rem;
+  color: #f8f1e6;
+  font-size: clamp(3rem, 7vw, 7rem);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: -.05em;
+`;
+
+const Steps = styled.ol`
+  margin-top: 3.5rem;
   list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.9rem;
 `;
 
-const StepCard = styled.li`
-  position: relative;
-  background: rgba(255, 255, 255, 0.55);
-  border-radius: 10px;
-  padding: 1rem 1rem 1rem 1.15rem;
-  border: 1px solid rgba(35, 79, 68, 0.14);
-  box-shadow: 0 10px 24px rgba(35, 79, 68, 0.08);
+const Step = styled.li`
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid rgba(248,241,230,.25);
 
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 2px;
-    height: 100%;
-    background: linear-gradient(180deg, #d67646 0%, rgba(214, 118, 70, 0.3) 100%);
-  }
+  @media (min-width: 760px) { grid-template-columns: 80px .8fr 1fr; gap: 3rem; align-items: baseline; }
+`;
+
+const StepNo = styled.span`
+  color: var(--fresh);
+  font-family: Arial, sans-serif;
+  font-size: .7rem;
 `;
 
 const StepTitle = styled.h3`
-  font-size: clamp(1.58rem, 6.2vw, 2rem);
-  color: #234f44;
-  line-height: 1.1;
-  margin: 0;
-  text-wrap: balance;
+  color: #f8f1e6;
+  font-size: clamp(1.55rem, 3.5vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1;
 `;
 
 const StepText = styled.p`
-  margin-top: 0.45rem;
-  font-size: clamp(1rem, 4.1vw, 1.16rem);
-  line-height: 1.48;
-  color: #6a625a;
+  grid-column: 2;
+  color: rgba(248,241,230,.65);
+  font-family: Arial, sans-serif;
+  font-size: .96rem;
+  line-height: 1.6;
+  @media (min-width: 760px) { grid-column: auto; }
 `;
 
-const QuietNote = styled.p`
-  margin-top: 1rem;
-  padding-top: 0.9rem;
-  border-top: 1px dashed rgba(35, 79, 68, 0.24);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: #4c5f57;
-
-  @media (max-width: 767px) {
-    text-align: center;
-  }
-`;
-
-const QuietStrong = styled.span`
-  color: #234f44;
-  font-weight: 700;
-`;
-
-const AboutSection = styled.section`
-  padding: 3.2rem 1rem 2rem;
-  text-align: left;
-  background: transparent;
-`;
-
-const AboutContent = styled.div`
-  max-width: 1110px;
-  margin: 0 auto;
-  background:
-    radial-gradient(circle at 90% 15%, rgba(214, 118, 70, 0.16), transparent 38%),
-    linear-gradient(160deg, #fff9f1 0%, #f8ecde 100%);
-  border: 1px solid rgba(45, 91, 79, 0.16);
-  border-radius: 14px;
-  padding: 1.3rem 1rem;
-  box-shadow: 0 20px 38px rgba(31, 37, 34, 0.1);
-  animation: ${fadeUp} 1s ease forwards;
-
-  @media (min-width: 900px) {
-    display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: 1.4rem;
-    align-items: start;
-    padding: 1.8rem 1.6rem;
-  }
-`;
-
-const AboutKicker = styled.p`
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #846f5e;
-  margin-bottom: 0.45rem;
-`;
-
-const AboutTitle = styled.h2`
-  font-size: clamp(2.1rem, 8vw, 3.8rem);
-  margin-bottom: 0.8rem;
-  color: #2d5b4f;
-  line-height: 1.03;
-  text-wrap: balance;
-`;
-
-const AboutLead = styled.p`
-  color: #345d52;
-  line-height: 1.46;
-  margin-bottom: 0.9rem;
-  font-size: clamp(1.2rem, 4.8vw, 1.55rem);
-  font-weight: 700;
-  padding-left: 0.65rem;
-  border-left: 2px solid rgba(214, 118, 70, 0.7);
-`;
-
-const AboutText = styled.p`
-  color: #6a625a;
-  line-height: 1.58;
-  margin-bottom: 0.85rem;
-  font-size: clamp(1.02rem, 3.9vw, 1.32rem);
-`;
-
-const HighlightBlock = styled.section`
+const EventFeature = styled.section`
+  min-height: 78svh;
   position: relative;
-  min-height: 460px;
-  max-width: 1200px;
-  margin: 2rem auto;
-  border-radius: 18px;
-  overflow: hidden;
-`;
-
-const HighlightImage = styled.img`
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-`;
-
-const HighlightOverlay = styled.div`
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, rgba(241, 221, 199, 0.74) 0%, rgba(255, 245, 235, 0.58) 100%);
-`;
-
-const HighlightContent = styled.div`
-  position: relative;
-  z-index: 2;
-  min-height: 460px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  max-width: 780px;
-  margin: 0 auto;
-  text-align: center;
-  padding: 2rem 1.2rem;
-`;
-
-const HighlightTitle = styled.h2`
-  font-size: clamp(2rem, 8vw, 3.2rem);
-  color: #2d5b4f;
-  margin-bottom: 0.7rem;
-`;
-
-const HighlightText = styled.p`
-  color: #4a5f55;
-  font-size: clamp(1.05rem, 4vw, 1.55rem);
-  margin-bottom: 1.2rem;
-`;
-
-const HighlightButton = styled(NavLink)`
-  padding: 0.8rem 1.35rem;
-  border-radius: 12px;
-  background: #d67646;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  padding: 5rem 1rem 2rem;
   color: #fff;
-  text-decoration: none;
-  font-weight: 700;
+  @media (min-width: 760px) { padding: 7rem 4vw 4rem; }
 
-  &:hover {
-    color: #fff;
-    background: #c96737;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: url(${event}) center / cover;
   }
-`;
-
-const Closing = styled.p`
-  max-width: 800px;
-  font-size: clamp(1.45rem, 6vw, 2.2rem);
-  margin: 0 auto 0.65rem;
-  text-align: center;
-  color: #615951;
-  line-height: 1.2;
-  text-wrap: balance;
-`;
-
-const GalleryShell = styled.div`
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0.25rem 0;
-`;
-
-const GalleryHint = styled.p`
-  text-align: center;
-  font-size: 0.83rem;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: #7f7265;
-  margin-bottom: 0.7rem;
-`;
-
-const Gallery = styled.div`
-  display: flex;
-  gap: 0.55rem;
-  overflow-x: auto;
-  padding: 0.5rem 0.1rem 0.35rem;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-
-  &::-webkit-scrollbar {
-    height: 7px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(45, 91, 79, 0.28);
-    border-radius: 999px;
-  }
-`;
-
-const GalleryThumb = styled.button`
-  flex: 0 0 auto;
-  width: clamp(168px, 42vw, 278px);
-  aspect-ratio: 3 / 4;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: 9px;
-  overflow: hidden;
-  scroll-snap-align: center;
-  position: relative;
-  cursor: pointer;
-  box-shadow: 0 12px 26px rgba(19, 26, 24, 0.14);
-  transform: translateY(0);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 16px 30px rgba(19, 26, 24, 0.2);
-  }
-
-  &:focus-visible {
-    outline: 2px solid #2d5b4f;
-    outline-offset: 3px;
-  }
-
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(10, 18, 16, 0) 40%, rgba(10, 18, 16, 0.18) 100%);
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-
-  &:hover::after {
-    opacity: 1;
-  }
-
-  &:nth-child(3n) {
-    aspect-ratio: 1 / 1;
-    width: clamp(146px, 35vw, 240px);
-  }
-
-  &:nth-child(4n) {
-    aspect-ratio: 5 / 7;
-    width: clamp(188px, 45vw, 300px);
-  }
-
-  @media (min-width: 768px) {
-    width: clamp(230px, 24vw, 300px);
-
-    &:nth-child(3n) {
-      width: clamp(190px, 18vw, 240px);
-    }
-
-    &:nth-child(4n) {
-      width: clamp(240px, 25vw, 310px);
-    }
+    z-index: -1;
+    background: linear-gradient(180deg, transparent 20%, rgba(12,30,25,.82));
   }
 `;
 
-const GalleryImg = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 9px;
+const EventCopy = styled.div`
+  width: min(100%, 1440px);
+  margin: auto;
+`;
+
+const EventTitle = styled.h2`
+  max-width: 10ch;
+  margin-top: 1rem;
+  color: #fff;
+  font-size: clamp(3rem, 9vw, 8rem);
+  font-weight: 400;
+  line-height: .86;
+  letter-spacing: -.055em;
+`;
+
+const EventFoot = styled.div`
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  @media (min-width: 760px) { grid-template-columns: 1fr auto; align-items: end; }
+`;
+
+const EventText = styled.p`
+  max-width: 40ch;
+  color: rgba(255,255,255,.8);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+`;
+
+const GallerySection = styled.section`
+  padding: clamp(5rem, 10vw, 9rem) 0;
+  background: var(--light);
+`;
+
+const GalleryHead = styled.div`
+  padding: 0 1rem;
+  @media (min-width: 760px) { padding-inline: 4vw; }
+`;
+
+const GalleryTitle = styled.h2`
+  max-width: 12ch;
+  color: var(--ink);
+  font-size: clamp(2.8rem, 7vw, 6.8rem);
+  font-weight: 400;
+  line-height: .92;
+  letter-spacing: -.05em;
+`;
+
+const Gallery = styled.div`
+  margin-top: 2.5rem;
+  padding: 0 1rem 1.2rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 78vw;
+  gap: .7rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scrollbar-width: thin;
+
+  figure { scroll-snap-align: center; }
+  figure:nth-child(2) { margin-top: 3rem; }
+  figure:nth-child(3) { margin-top: 1.2rem; }
+  figure:nth-child(4) { margin-top: 4rem; }
+
+  @media (min-width: 760px) { grid-auto-columns: min(34vw, 480px); padding-inline: 4vw; gap: 1rem; }
+`;
+
+const GalleryImage = styled.figure`
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  img { width: 100%; height: 100%; object-fit: cover; }
+`;
+
+const PiecesSection = styled.section`
+  padding: clamp(5.5rem, 12vw, 11rem) 1rem;
+  background: #e5ded0;
+
+  @media (min-width: 760px) { padding-inline: 4vw; }
+`;
+
+const PiecesInner = styled.div`
+  width: min(100%, 1440px);
+  margin: auto;
+`;
+
+const PiecesHead = styled.div`
+  display: grid;
+  gap: 1.4rem;
+  padding-bottom: clamp(2.6rem, 5vw, 5.25rem);
+  border-bottom: 1px solid rgba(23, 63, 53, .3);
+
+  @media (min-width: 760px) {
+    grid-template-columns: 1fr minmax(240px, .38fr);
+    align-items: end;
+  }
+`;
+
+const PiecesTitle = styled.h2`
+  max-width: 9ch;
+  color: var(--ink);
+  font-size: clamp(3.7rem, 9.2vw, 9.5rem);
+  font-weight: 400;
+  line-height: .78;
+  letter-spacing: -.075em;
+  text-wrap: balance;
+
+  em { color: var(--clay); font-style: italic; }
+`;
+
+const PiecesIntro = styled.p`
+  max-width: 28ch;
+  color: #506057;
+  font: clamp(.95rem, 1.35vw, 1.12rem)/1.55 Arial, sans-serif;
+`;
+
+const PiecesViewport = styled.div`
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 90vw;
+  gap: .85rem;
+  margin-top: 1.4rem;
+  padding: 0 .15rem 1rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+
+  @media (min-width: 760px) {
+    grid-auto-columns: min(84vw, 1180px);
+    gap: 1.35rem;
+    margin-top: 2rem;
+  }
+`;
+
+const PiecesPanel = styled.div`
+  height: min(140vw, 650px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(8, 1fr);
+  gap: .55rem;
+  scroll-snap-align: start;
+
+  @media (min-width: 760px) {
+    height: min(48vw, 610px);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: repeat(8, 1fr);
+    gap: 1rem;
+  }
+
+  &.square-panel {
+    height: min(156vw, 720px);
+    grid-template-rows: repeat(9, 1fr);
+  }
+
+  &.square-panel > figure:nth-child(1) { grid-column: 1; grid-row: 1 / span 4; }
+  &.square-panel > figure:nth-child(2) { grid-column: 2; grid-row: 1 / span 3; }
+  &.square-panel > figure:nth-child(3) { grid-column: 1 / span 2; grid-row: 5 / span 5; }
+  &.square-panel > figure:nth-child(2) img { object-fit: contain; background: #d8ccbb; }
+
+  &.first-panel { height: min(120vw, 620px); grid-template-rows: repeat(8, 1fr); }
+  &.first-panel > figure:nth-child(1), &.first-panel > figure:nth-child(2) { grid-row: 1 / span 5; }
+  &.first-panel > figure:nth-child(3) { grid-column: 1; grid-row: 6 / span 3; }
+  &.first-panel > figure:nth-child(4) { grid-column: 2; grid-row: 6 / span 3; }
+
+  @media (min-width: 760px) {
+    &.square-panel { height: min(55vw, 750px); grid-template-rows: repeat(8, 1fr); }
+    &.square-panel > figure:nth-child(1) { grid-column: 1 / span 5; grid-row: 1 / span 8; }
+    &.square-panel > figure:nth-child(2) { grid-column: 6 / span 3; grid-row: 1 / span 3; }
+    &.square-panel > figure:nth-child(3) { grid-column: 9 / span 4; grid-row: 1 / span 4; }
+    &.first-panel { height: min(55vw, 750px); grid-template-rows: repeat(8, 1fr); }
+    &.first-panel > figure:nth-child(1) { grid-column: 1 / span 4; grid-row: 1 / span 8; }
+    &.first-panel > figure:nth-child(2) { grid-column: 5 / span 4; grid-row: 1 / span 8; }
+    &.first-panel > figure:nth-child(3) { grid-column: 9 / span 4; grid-row: 1 / span 5; }
+    &.first-panel > figure:nth-child(4) { grid-column: 9 / span 4; grid-row: 6 / span 3; }
+  }
+`;
+
+const PanelPiece = styled.figure`
+  position: relative;
+  overflow: hidden;
+  background: #c9bca8;
+
+  &:nth-child(1) { grid-column: 1; grid-row: 1 / span 5; }
+  &:nth-child(2) { grid-column: 2; grid-row: 1 / span 5; }
+  &:nth-child(3) { grid-column: 1; grid-row: 6 / span 3; }
+  &:nth-child(4) { grid-column: 2; grid-row: 6 / span 3; }
+  &:first-child:nth-last-child(2) { grid-column: 1; grid-row: 1 / span 6; }
+  &:nth-child(2):last-child { grid-column: 2; grid-row: 1 / span 6; }
+
+  @media (min-width: 760px) {
+    &:nth-child(1) { grid-column: 1 / span 4; grid-row: 1 / span 8; }
+    &:nth-child(2) { grid-column: 5 / span 4; grid-row: 1 / span 8; }
+    &:nth-child(3) { grid-column: 9 / span 4; grid-row: 1 / span 4; }
+    &:nth-child(4) { grid-column: 9 / span 4; grid-row: 5 / span 4; }
+    &:first-child:nth-last-child(2) { grid-column: 1 / span 6; grid-row: 1 / span 8; }
+    &:nth-child(2):last-child { grid-column: 7 / span 6; grid-row: 1 / span 8; }
+  }
+
+  img, video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s ease;
+  }
+
+  figcaption {
+    position: absolute;
+    right: .55rem;
+    bottom: .55rem;
+    left: .55rem;
+    width: fit-content;
+    max-width: calc(100% - 1.1rem);
+    padding: .42rem .55rem;
+    background: rgba(250, 246, 237, .93);
+    color: var(--ink);
+    font: 700 clamp(.5rem, .65vw, .62rem)/1.2 Arial, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  &:nth-child(odd) figcaption { top: .55rem; bottom: auto; }
+  &.caption-bottom figcaption { top: auto; bottom: .55rem; }
+
+  @media (hover: hover) { &:hover img, &:hover video { transform: scale(1.045); filter: saturate(1.06); } }
 `;
 
 const Lightbox = styled.div`
   position: fixed;
+  z-index: 1000;
   inset: 0;
-  z-index: 1200;
-  background: rgba(8, 10, 10, 0.96);
-  backdrop-filter: blur(2px);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(10, 22, 18, .9);
 `;
 
-const LightboxTop = styled.div`
-  display: flex;
-  justify-content: space-between;
+const LightboxClose = styled.button`
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+`;
+
+const LightboxMedia = styled.div`
+  width: min(100%, 1100px);
+  max-height: calc(100svh - 4rem);
+
+  img, video { width: 100%; max-height: calc(100svh - 4rem); object-fit: contain; }
+`;
+
+const FaqSection = styled.section`
+  padding: clamp(5rem, 10vw, 9rem) 1rem;
+  background: var(--paper);
+  @media (min-width: 760px) { padding-inline: 4vw; }
+`;
+
+const FaqInner = styled.div`
+  width: min(100%, 1440px);
+  margin: auto;
+  display: grid;
+  gap: 3rem;
+
+  @media (min-width: 880px) {
+    grid-template-columns: minmax(280px, .72fr) minmax(0, 1.28fr);
+    gap: clamp(4rem, 9vw, 10rem);
+  }
+`;
+
+const FaqTitle = styled.h2`
+  max-width: 9ch;
+  margin-top: 1rem;
+  color: var(--ink);
+  font-size: clamp(3rem, 7vw, 7rem);
+  font-weight: 400;
+  line-height: .88;
+  letter-spacing: -.055em;
+`;
+
+const Questions = styled.div`
+  border-bottom: 1px solid rgba(23, 63, 53, .28);
+`;
+
+const Question = styled.details`
+  border-top: 1px solid rgba(23, 63, 53, .28);
+
+  &[open] summary svg { transform: rotate(45deg); }
+  &[open] p { animation: ${enter} .35s ease both; }
+`;
+
+const QuestionTitle = styled.summary`
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: 30px 1fr 24px;
+  gap: .75rem;
   align-items: center;
-  padding: 0.8rem 0.9rem 0.5rem;
-  color: #ede5d8;
+  padding: 1rem 0;
+  color: var(--ink);
+  font-size: clamp(1.2rem, 3.8vw, 1.75rem);
+  line-height: 1.15;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker { display: none; }
+  span:first-child {
+    color: var(--clay);
+    font: .68rem/1 Arial, sans-serif;
+  }
+  svg { transition: transform .3s ease; }
 `;
 
-const LightboxCounter = styled.span`
-  font-size: 0.76rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.75;
+const Answer = styled.p`
+  max-width: 46rem;
+  padding: 0 2rem 1.5rem 2.85rem;
+  color: #3f5149;
+  font: clamp(1rem, 1.2vw, 1.16rem)/1.68 Arial, sans-serif;
 `;
 
-const CloseButton = styled.button`
-  border: 1px solid rgba(237, 229, 216, 0.24);
-  background: rgba(237, 229, 216, 0.04);
-  color: #ede5d8;
-  border-radius: 7px;
-  padding: 0.38rem 0.58rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-
-  &:hover {
-    background: rgba(237, 229, 216, 0.14);
-  }
+const Practical = styled.section`
+  display: grid;
+  background: var(--clay);
+  @media (min-width: 820px) { grid-template-columns: 1fr 1fr; }
 `;
 
-const LightboxTrack = styled.div`
-  flex: 1;
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  gap: 0;
-  padding: 0;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  scrollbar-width: none;
+const PracticalImage = styled.img`
+  width: 100%;
+  min-height: 420px;
+  height: 100%;
+  object-fit: cover;
 `;
 
-const LightboxSlide = styled.div`
-  flex: 0 0 100%;
-  min-width: 100%;
-  padding: 0.2rem 0.75rem 0.45rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  scroll-snap-align: center;
-
-  @media (min-width: 768px) {
-    padding: 0.4rem 2rem 0.7rem;
-  }
+const PracticalCopy = styled.div`
+  padding: clamp(3rem, 8vw, 8rem) 1rem;
+  align-self: center;
+  @media (min-width: 760px) { padding-inline: 6vw; }
 `;
 
-const LightboxImage = styled.img`
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: 74vh;
-  object-fit: contain;
-  border-radius: 6px;
-  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.5);
-
-  @media (max-width: 767px) {
-    max-height: 70vh;
-  }
+const PracticalTitle = styled.h2`
+  max-width: 9ch;
+  color: #fff8ed;
+  font-size: clamp(3rem, 6vw, 6rem);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: -.05em;
 `;
 
-const LightboxThumbRail = styled.div`
-  display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
-  padding: 0.2rem 0.75rem 0.5rem;
-  scrollbar-width: thin;
-
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(237, 229, 216, 0.28);
-    border-radius: 999px;
-  }
+const Facts = styled.div`
+  margin: 2rem 0;
 `;
 
-const LightboxThumb = styled.button`
-  flex: 0 0 auto;
-  width: 46px;
-  height: 58px;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid rgba(237, 229, 216, ${(props) => (props.$active ? "0.75" : "0.22")});
-  padding: 0;
-  opacity: ${(props) => (props.$active ? 1 : 0.52)};
-  transform: ${(props) => (props.$active ? "translateY(-2px)" : "none")};
-  transition: opacity 0.2s ease, transform 0.2s ease;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-`;
-
-const SwipeHelp = styled.p`
-  text-align: center;
-  color: rgba(237, 229, 216, 0.75);
-  font-size: 0.66rem;
-  padding: 0 1rem 0.6rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  opacity: 0.65;
-
-  @media (min-width: 768px) {
-    font-size: 0.8rem;
-  }
+const Fact = styled.p`
+  padding: .75rem 0;
+  border-top: 1px solid rgba(255,255,255,.38);
+  color: #fff8ed;
+  font-family: Arial, sans-serif;
+  font-size: .82rem;
+  letter-spacing: .04em;
 `;
 
 const Home = () => {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const [avisoVisible, setAvisoVisible] = useState(false);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const lightboxTrackRef = useRef(null);
-  const siteUrl = "https://eltalleraguaymanto.com";
+  const [lightbox, setLightbox] = useState(null);
   const lang = i18n.language?.startsWith("ca") ? "ca" : "es";
-  const seoCopy =
-    lang === "ca"
-      ? {
-          title: "Taller de ceràmica a Vilanova del Vallès | Prop de Granollers, Mollet i Alella",
-          description:
-            "Taller de ceràmica a Vilanova del Vallès per a famílies, parelles i grups de Granollers, Mollet, Montornès, la Roca, Alella i Vallromanes. Reserva experiències creatives i esdeveniments privats.",
-          keywords:
-            "taller ceràmica Vilanova del Vallès, ceràmica Granollers, taller creatiu Mollet, ceràmica Montornès del Vallès, pla la Roca del Vallès, activitat Alella, ceràmica Vallromanes",
-          ogDescription:
-            "Experiències de ceràmica prop de Granollers, Mollet, Montornès, la Roca, Alella i Vallromanes.",
-          ogLocale: "ca_ES",
-        }
-      : {
-          title: "Taller de cerámica en Vilanova del Vallès | Cerca de Granollers, Mollet y Alella",
-          description:
-            "Taller de cerámica en Vilanova del Vallès para familias, parejas y grupos de Granollers, Mollet, Montornès, La Roca, Alella y Vallromanes. Reserva experiencias creativas y eventos privados.",
-          keywords:
-            "taller cerámica Vilanova del Vallès, cerámica Granollers, taller creativo Mollet, cerámica Montornès del Vallès, plan La Roca del Vallès, actividad Alella, cerámica Vallromanes",
-          ogDescription:
-            "Experiencias de cerámica cerca de Granollers, Mollet, Montornès, La Roca, Alella y Vallromanes.",
-          ogLocale: "es_ES",
-        };
-  const localBusinessSchema = {
+  const siteUrl = "https://eltalleraguaymanto.com";
+  const seo = lang === "ca" ? {
+    title: "Taller de ceràmica a Vilanova del Vallès | El Taller de Aguaymanto",
+    description: "Experiències de ceràmica per crear, compartir i baixar el ritme, a prop de Granollers.",
+    locale: "ca_ES",
+  } : {
+    title: "Taller de cerámica en Vilanova del Vallès | El Taller de Aguaymanto",
+    description: "Experiencias de cerámica para crear, compartir y bajar el ritmo, cerca de Granollers.",
+    locale: "es_ES",
+  };
+  const paths = [
+    { image: painting, label: "Ceramic studio", title: t("home.feature2.title"), text: t("home.feature2.text"), link: "/experiencias-ceramica-granollers", cta: t("home.ctaExperiencias") },
+    { image: event, label: "Private gatherings", title: t("home.feature1.title"), text: t("home.feature1.text"), link: "/eventos", cta: t("home.ctaEventos") },
+    { image: gift, label: "Gift edition", title: t("home.feature3.title"), text: t("home.feature3.text"), link: "/regala-pinta-tu-ceramica-granollers", cta: t("home.ctaRegala") },
+  ];
+  const steps = [
+    [t("home.process.step1.title"), t("home.process.step1.text")],
+    [t("home.process.step2.title"), t("home.process.step2.text")],
+    [t("home.process.step3.title"), t("home.process.step3.text")],
+  ];
+  const pieces = lang === "ca" ? [
+    [colourfulPlate, "Plat de colors", "Peces úniques"],
+    [greenPlate, "Plat geomètric verd", "Pintat a mà"],
+    [finishedPieces, "Selecció de peces acabades", "El Taller"],
+    [trayFlowers, "Safata floral", "Pintat a mà"],
+    [paintedGlasses, "Gots pintats", "Peces úniques"],
+    [pinkBowl, "Bol blau fet a mà", "Classe setmanal"],
+    [blueBowl, "Bol rosa de lunars", "Peces úniques"],
+    [tableCeramics, "Dues alumnes creant ceràmica a les classes setmanals", "Classes setmanals de ceràmica", undefined, "Alumnes d'El Taller"],
+    [brushProcess, "Pintant un plat", "En procés"],
+    [whalePlate, "Plat de balena", "Pintat a mà"],
+    [paintedPlates, "Quadre de rajoles pintades", "Peces úniques"],
+    [ceramicProcessOne, "Procés de ceràmica", "En procés"],
+    [ceramicProcessTwo, "Procés de ceràmica", "En procés"],
+    [decoratingPlate, "Decorant un plat", "Pintat a mà"],
+    [ceramicPalette, "Paleta de colors", "El Taller"],
+    [kilnWhalePlate, "Plat de balena al forn", "En procés"],
+    [handPinkBowl, "Bol rosa fet a mà", "Peces úniques"],
+    [lemonPlate, "Plat de llimones", "Pintat a mà"],
+    [shelfWhalePlate, "Plat de balena", "Peces úniques"],
+    [paintingCeramicsVideo, "Pintant ceràmica", "En procés", "video"],
+    [finishedVaseVideo, "Gerro acabat", "Peça única", "video"],
+    [finishedCupVideo, "Tassa acabada", "Peça única", "video"],
+  ] : [
+    [colourfulPlate, "Plato colorido", "Piezas únicas"],
+    [greenPlate, "Plato geométrico verde", "Pintado a mano"],
+    [finishedPieces, "Selección de piezas terminadas", "El Taller"],
+    [trayFlowers, "Bandeja floral", "Pintado a mano"],
+    [paintedGlasses, "Vasos pintados", "Piezas únicas"],
+    [pinkBowl, "Cuenco azul hecho a mano", "Clase semanal"],
+    [blueBowl, "Cuenco rosa de lunares", "Piezas únicas"],
+    [tableCeramics, "Dos alumnas creando cerámica en las clases semanales", "Clases semanales de cerámica", undefined, "Alumnas de El Taller"],
+    [brushProcess, "Pintando un plato", "En proceso"],
+    [whalePlate, "Plato de ballena", "Pintado a mano"],
+    [paintedPlates, "Cuadro de azulejos pintados", "Piezas únicas"],
+    [ceramicProcessOne, "Proceso de cerámica", "En proceso"],
+    [ceramicProcessTwo, "Proceso de cerámica", "En proceso"],
+    [decoratingPlate, "Decorando un plato", "Pintado a mano"],
+    [ceramicPalette, "Paleta de colores", "El Taller"],
+    [kilnWhalePlate, "Plato de ballena en el horno", "En proceso"],
+    [handPinkBowl, "Cuenco rosa hecho a mano", "Piezas únicas"],
+    [lemonPlate, "Plato de limones", "Pintado a mano"],
+    [shelfWhalePlate, "Plato de ballena", "Piezas únicas"],
+    [paintingCeramicsVideo, "Pintando cerámica", "En proceso", "video"],
+    [finishedVaseVideo, "Jarrón terminado", "Pieza única", "video"],
+    [finishedCupVideo, "Taza terminada", "Pieza única", "video"],
+  ];
+  const piecePages = [
+    [pieces[0], pieces[2], pieces[1], pieces[6]],
+    [pieces[3], pieces[19], pieces[4], pieces[5]],
+    [pieces[10], pieces[20], pieces[7], pieces[8]],
+    [pieces[9], pieces[21], pieces[11], pieces[12]],
+    [pieces[13], pieces[14], pieces[15], pieces[16]],
+    [pieces[17], pieces[18], pieces[19]],
+  ];
+  const ribbonItems = [
+    [Palette, "Cerámica"],
+    [Paintbrush, "Creatividad"],
+    [Coffee, "Coffee corner"],
+    [Palette, "Comunidad"],
+    [Paintbrush, "Calma"],
+    [Coffee, "A 8 min de Granollers"],
+  ];
+  const faqs = lang === "ca" ? [
+    ["Necessito experiència prèvia?", "No. Les sessions estan pensades perquè qualsevol persona pugui gaudir creant. T'acompanyem amb tècniques senzilles i al teu ritme."],
+    ["Quant dura l'experiència?", "Aproximadament entre una hora i mitja i dues hores, segons l'activitat i el ritme de cada persona."],
+    ["Què inclou la reserva?", "És una classe guiada per nosaltres, expertes en ceràmica i pintura. Us acompanyem durant tot el procés perquè només hàgiu de venir a crear i gaudir. Inclou tots els materials i accés gratuït al coffee corner."],
+    ["Quan podré recollir la meva peça?", "Després de pintar-la, nosaltres ens encarreguem del forn. T'avisarem quan estigui acabada i llesta per recollir."],
+    ["Puc venir amb un grup?", "Sí. Organitzem experiències per a amigues, famílies, celebracions i equips en grups de fins a 10 persones."],
+    ["On és El Taller?", "Som a la urbanització Les Roquetes, a Vilanova del Vallès, aproximadament a vuit minuts de Granollers, en un entorn tranquil i envoltat de verd."],
+  ] : [
+    ["¿Necesito experiencia previa?", "No. Las sesiones están pensadas para que cualquier persona disfrute creando. Te acompañamos con técnicas sencillas y a tu ritmo."],
+    ["¿Cuánto dura la experiencia?", "Aproximadamente entre una hora y media y dos horas, según la actividad y el ritmo de cada persona."],
+    ["¿Qué incluye la reserva?", "Es una clase guiada por nosotras, expertas en cerámica y pintura. Os acompañamos durante todo el proceso para que solo tengáis que venir a crear y disfrutar. Incluye todos los materiales y acceso gratuito al coffee corner."],
+    ["¿Cuándo podré recoger mi pieza?", "Después de pintarla, nosotras nos encargamos del horneado. Te avisaremos cuando esté terminada y lista para recoger."],
+    ["¿Puedo venir con un grupo?", "Sí. Organizamos experiencias para amigas, familias, celebraciones y equipos en grupos de hasta 10 personas."],
+    ["¿Dónde está El Taller?", "Estamos en la Urbanización Les Roquetes, en Vilanova del Vallès, a unos ocho minutos de Granollers, en un entorno tranquilo y rodeado de verde."],
+  ];
+  const faqSchema = {
     "@context": "https://schema.org",
-    "@type": "ArtStudio",
-    name: "El Taller de Aguaymanto",
-    url: siteUrl,
-    telephone: "+34 683 70 40 11",
-    areaServed: [
-      "Vilanova del Vallès",
-      "Granollers",
-      "Mollet del Vallès",
-      "Montornès del Vallès",
-      "La Roca del Vallès",
-      "Alella",
-      "Vallromanes",
-    ],
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Vilanova del Vallès",
-      addressRegion: "Barcelona",
-      addressCountry: "ES",
-    },
-    makesOffer: [
-      { "@type": "Offer", name: "Pinta tu cerámica" },
-      { "@type": "Offer", name: "Clases de cerámica" },
-      { "@type": "Offer", name: "Cerámica y vino para grupos" },
-    ],
+    "@type": "FAQPage",
+    mainEntity: faqs.map(([question, answer]) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
   };
 
-  const galleryImages = [pintando, taller4, taza, estanteria1, taller1, taller2, taller3, evento2, evento3];
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setAvisoVisible(false);
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!isLightboxOpen) return;
-
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isLightboxOpen]);
-
-  useEffect(() => {
-    if (!isLightboxOpen || !lightboxTrackRef.current) return;
-
-    const slideWidth = lightboxTrackRef.current.clientWidth;
-    lightboxTrackRef.current.scrollTo({
-      left: slideWidth * activeImageIndex,
-      behavior: "smooth",
-    });
-  }, [activeImageIndex, isLightboxOpen]);
-
-  const openLightboxAt = (index) => {
-    setActiveImageIndex(index);
-    setIsLightboxOpen(true);
-  };
-
-  const handleLightboxScroll = () => {
-    if (!lightboxTrackRef.current) return;
-    const { scrollLeft, clientWidth } = lightboxTrackRef.current;
-    const nextIndex = Math.round(scrollLeft / clientWidth);
-    if (nextIndex !== activeImageIndex) {
-      setActiveImageIndex(nextIndex);
+  const trimVideo = (e) => {
+    const video = e.currentTarget;
+    if (Number.isFinite(video.duration) && video.currentTime >= video.duration - 2) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
     }
+  };
+  const openMedia = (src, alt, type = "image") => setLightbox({ src, alt, type });
+  const handleMediaKey = (event, src, alt, type) => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openMedia(src, alt, type); }
   };
 
   return (
-    <>
-      {avisoVisible && <AvisoPopup onClose={() => setAvisoVisible(false)} />}
-
+    <Main>
       <Helmet>
-        <title>{seoCopy.title}</title>
-        <meta name="description" content={seoCopy.description} />
-        <meta name="keywords" content={seoCopy.keywords} />
+        <title>{seo.title}</title>
+        <meta name="description" content={seo.description} />
         <link rel="canonical" href={`${siteUrl}/`} />
-        <meta property="og:title" content={seoCopy.title} />
-        <meta property="og:description" content={seoCopy.ogDescription} />
-        <meta property="og:image" content="/assets/taller-home-og.jpg" />
+        <meta property="og:title" content={seo.title} />
+        <meta property="og:description" content={seo.description} />
+        <meta property="og:locale" content={seo.locale} />
         <meta property="og:type" content="website" />
-        <meta property="og:locale" content={seoCopy.ogLocale} />
-        <meta property="og:url" content={`${siteUrl}/`} />
-        <meta name="robots" content="index, follow" />
-        <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
       <Hero>
-        <Video autoPlay muted loop playsInline preload="metadata">
-          <source src={bannerVideo} type="video/mp4" />
-        </Video>
-        <Overlay />
-        <HeroContent>
-          <Title>{t("home.title")}</Title>
-          <Subtitle>{t("home.subtitle")}</Subtitle>
-          <CTA to="/experiencias-ceramica-granollers">{t("home.ctaButton")}</CTA>
-        </HeroContent>
+        <HeroVideo autoPlay muted loop playsInline preload="metadata" onTimeUpdate={trimVideo}><source src={bannerVideo} type="video/mp4" /></HeroVideo>
+        <HeroShade />
+        <HeroGrid>
+          <HeroCopy><Label>Vilanova del Vallès · Barcelona</Label><HeroTitle>{t("home.title")}</HeroTitle></HeroCopy>
+          <HeroMeta><HeroLead>{t("home.subtitle")}</HeroLead><PrimaryLink to="/experiencias-ceramica-granollers">{t("home.ctaButton")}<LinkArrow aria-hidden="true" /></PrimaryLink></HeroMeta>
+        </HeroGrid>
       </Hero>
 
-      <Section>
-        <CardsWrapper>
-          <Card onClick={() => navigate("/experiencias-ceramica-granollers")} style={{ cursor: "pointer" }}>
-            <CardImage src={pintando} alt={t("home.alts.pinta")}/>
-            <CardText>
-              <CardTag>Best Seller</CardTag>
-              <CardTitle>{t("home.feature2.title")}</CardTitle>
-              <CardDesc>{t("home.feature2.text")}</CardDesc>
-              <CardButton to="/experiencias-ceramica-granollers">{t("home.ctaExperiencias")}</CardButton>
-            </CardText>
-          </Card>
+      <LocationLine aria-hidden="true"><MovingLine>{[0, 1].map((group) => <span key={group}>{ribbonItems.map(([Icon, text], index) => <i key={`${group}-${text}-${index}`}><Icon />{text}</i>)}</span>)}</MovingLine></LocationLine>
 
-          <Card onClick={() => navigate("/eventos")} style={{ cursor: "pointer" }}>
-            <CardImage src={evento3} alt={t("home.alts.eventos")}/>
-            <CardText>
-              <CardTag>Grupos</CardTag>
-              <CardTitle>{t("home.feature1.title")}</CardTitle>
-              <CardDesc>{t("home.feature1.text")}</CardDesc>
-              <CardButton to="/eventos">{t("home.ctaEventos")}</CardButton>
-            </CardText>
-          </Card>
+      <Intro><Label style={{ color: "var(--clay)" }}>01 — {t("home.whatYouCanFind")}</Label><IntroText>{t("quienes.p1")} <em>{t("quienes.linea3")}</em></IntroText></Intro>
 
-          <Card onClick={() => navigate("/regala-pinta-tu-ceramica-granollers")} style={{ cursor: "pointer" }}>
-            <CardImage src={taza} alt={t("home.alts.regalo")}/>
-            <CardText>
-              <CardTag>Gift Experience</CardTag>
-              <CardTitle>{t("home.feature3.title")}</CardTitle>
-              <CardDesc>{t("home.feature3.text")}</CardDesc>
-              <CardButton to="/regala-pinta-tu-ceramica-granollers">{t("home.ctaRegala")}</CardButton>
-            </CardText>
-          </Card>
-        </CardsWrapper>
-      </Section>
+      <Paths>{paths.map((item, index) => <Path key={item.title}><PathImage><img src={item.image} alt="" loading="lazy" /><PathIndex>0{index + 1}</PathIndex></PathImage><PathCopy><Label style={{ color: "var(--clay)" }}>{item.label}</Label><PathTitle>{item.title}</PathTitle><PathText>{item.text}</PathText><TextLink to={item.link}>{item.cta}<LinkArrow aria-hidden="true" /></TextLink></PathCopy></Path>)}</Paths>
 
-      <Section>
-        <HowSection>
-          <HowHeader>
-            <HowEyebrow>{t("home.process.eyebrow")}</HowEyebrow>
-            <HowTitle>{t("home.process.title")}</HowTitle>
-            <HowSubtitle>{t("home.process.subtitle")}</HowSubtitle>
-          </HowHeader>
+      <Process><ProcessInner><Label style={{ color: "var(--fresh)" }}>02 — Studio ritual</Label><ProcessTitle>{t("home.process.title")}</ProcessTitle><Steps>{steps.map(([title, text], index) => <Step key={title}><StepNo>0{index + 1}</StepNo><StepTitle>{title.replace(/^\d+\.\s*/, "")}</StepTitle><StepText>{text}</StepText></Step>)}</Steps></ProcessInner></Process>
 
-          <StepsGrid>
-            <StepCard>
-              <StepTitle>{t("home.process.step1.title")}</StepTitle>
-              <StepText>{t("home.process.step1.text")}</StepText>
-            </StepCard>
+      <PiecesSection>
+        <PiecesInner>
+          <PiecesHead>
+            <div><Label style={{ color: "var(--clay)" }}>03 — Made in El Taller</Label><PiecesTitle>{lang === "ca" ? <>Peces <em>creades</em> aquí.</> : <>Piezas <em>creadas</em> aquí.</>}</PiecesTitle></div>
+            <PiecesIntro>{lang === "ca" ? "Cada peça porta el gest, el color i la història de qui l'ha imaginada. Una petita selecció sortida del nostre taller." : "Cada pieza lleva el gesto, el color y la historia de quien la imaginó. Una pequeña selección salida de nuestro taller."}</PiecesIntro>
+          </PiecesHead>
+          <PiecesViewport aria-label={lang === "ca" ? "Galeria de peces creades a El Taller" : "Galería de piezas creadas en El Taller"}>
+            {piecePages.map((page, pageIndex) => <PiecesPanel key={pageIndex} className={pageIndex === 0 ? "first-panel" : pageIndex === 5 ? "square-panel" : ""}>{page.map(([media, alt, note, type, label]) => <PanelPiece key={alt} className={label ? "caption-bottom" : ""} role="button" tabIndex="0" onClick={() => openMedia(media, alt, type)} onKeyDown={(event) => handleMediaKey(event, media, alt, type)}>{type === "video" ? <video src={media} aria-label={alt} autoPlay muted loop playsInline preload="metadata" /> : <img src={media} alt={alt} loading="lazy" decoding="async" />}<figcaption>{label || `${alt} · ${note}`}</figcaption></PanelPiece>)}</PiecesPanel>)}
+          </PiecesViewport>
+        </PiecesInner>
+      </PiecesSection>
 
-            <StepCard>
-              <StepTitle>{t("home.process.step2.title")}</StepTitle>
-              <StepText>{t("home.process.step2.text")}</StepText>
-            </StepCard>
+      <EventFeature><EventCopy><Label>04 — {t("eventos.titulo")}</Label><EventTitle>{t("eventos.cards.privados.title")}</EventTitle><EventFoot><EventText>{t("eventos.subtexto")} {t("eventos.cards.team.texto")}</EventText><PrimaryLink to="/eventos">{t("eventos.cta")}<LinkArrow aria-hidden="true" /></PrimaryLink></EventFoot></EventCopy></EventFeature>
 
-            <StepCard>
-              <StepTitle>{t("home.process.step3.title")}</StepTitle>
-              <StepText>{t("home.process.step3.text")}</StepText>
-            </StepCard>
-          </StepsGrid>
+      <GallerySection><GalleryHead><Label style={{ color: "var(--clay)" }}>04 — Inside the studio</Label><GalleryTitle>{t("home.galleryTitle")}</GalleryTitle></GalleryHead><Gallery aria-label={t("home.galleryTitle")}><GalleryImage role="button" tabIndex="0" onClick={() => openMedia(studio, t("home.alts.pinta"))}><img src={studio} alt={t("home.alts.pinta")} loading="lazy" /></GalleryImage><GalleryImage role="button" tabIndex="0" onClick={() => openMedia(detail, t("home.alts.regalo"))}><img src={detail} alt={t("home.alts.regalo")} loading="lazy" /></GalleryImage><GalleryImage role="button" tabIndex="0" onClick={() => openMedia(studioInterior, "Interior de El Taller")}><img src={studioInterior} alt="Interior de El Taller" loading="lazy" /></GalleryImage><GalleryImage role="button" tabIndex="0" onClick={() => openMedia(studioShelves, "Estantería de cerámica de El Taller")}><img src={studioShelves} alt="Estantería de cerámica de El Taller" loading="lazy" /></GalleryImage><GalleryImage role="button" tabIndex="0" onClick={() => openMedia(group, t("home.alts.eventos"))}><img src={group} alt={t("home.alts.eventos")} loading="lazy" /></GalleryImage><GalleryImage role="button" tabIndex="0" onClick={() => openMedia(space, t("home.alts.highlight"))}><img src={space} alt={t("home.alts.highlight")} loading="lazy" /></GalleryImage></Gallery></GallerySection>
 
-          <QuietNote>
-            <QuietStrong>{t("home.process.calmStrong")}</QuietStrong> {t("home.process.calmText")}
-          </QuietNote>
-        </HowSection>
-      </Section>
+      <FaqSection id="preguntas-frecuentes"><FaqInner><div><Label style={{ color: "var(--clay)" }}>05 — Before you visit</Label><FaqTitle>{lang === "ca" ? "Abans de venir." : "Antes de venir."}</FaqTitle></div><Questions>{faqs.map(([question, answer], index) => <Question key={question}><QuestionTitle><span>0{index + 1}</span><span>{question}</span><Plus aria-hidden="true" size={20} strokeWidth={1.5} /></QuestionTitle><Answer>{answer}</Answer></Question>)}</Questions></FaqInner></FaqSection>
 
-      <AboutSection>
-        <AboutContent>
-          <div>
-            <AboutKicker>{t("home.aboutKicker")}</AboutKicker>
-            <AboutTitle>{t("quienes.titulo")}</AboutTitle>
-          </div>
-          <div>
-            <AboutLead>{t("quienes.p1")}</AboutLead>
-            <AboutText>{t("quienes.p2")}</AboutText>
-            <AboutText>{t("quienes.p3")}</AboutText>
-          </div>
-        </AboutContent>
-      </AboutSection>
-
-      <HighlightBlock>
-        <HighlightImage src={evento2} alt={t("home.alts.highlight")}/>
-        <HighlightOverlay />
-        <HighlightContent>
-          <HighlightTitle>{t("eventos.titulo")}</HighlightTitle>
-          <HighlightText>{t("eventos.subtexto")}</HighlightText>
-          <HighlightButton to="/eventos">{t("home.moreInfo")}</HighlightButton>
-        </HighlightContent>
-      </HighlightBlock>
-
-      <Section>
-        <Closing>{t("home.galleryTitle")}</Closing>
-        <GalleryShell>
-          <GalleryHint>{t("home.galleryHint")}</GalleryHint>
-          <Gallery>
-            {galleryImages.map((img, i) => (
-              <GalleryThumb key={i} type="button" onClick={() => openLightboxAt(i)} aria-label={`${t("home.openImage")} ${i + 1}`}>
-                <GalleryImg src={img} alt={`${t("home.galleryImageAlt")} ${i + 1}`} loading="lazy" />
-              </GalleryThumb>
-            ))}
-          </Gallery>
-        </GalleryShell>
-      </Section>
-
-      {isLightboxOpen && (
-        <Lightbox>
-          <LightboxTop>
-            <LightboxCounter>{String(activeImageIndex + 1).padStart(2, "0")} / {String(galleryImages.length).padStart(2, "0")}</LightboxCounter>
-            <CloseButton type="button" onClick={() => setIsLightboxOpen(false)}>{t("home.close")}</CloseButton>
-          </LightboxTop>
-
-          <LightboxTrack ref={lightboxTrackRef} onScroll={handleLightboxScroll}>
-            {galleryImages.map((img, i) => (
-              <LightboxSlide key={i}>
-                <LightboxImage src={img} alt={`${t("home.zoomedImage")} ${i + 1}`} />
-              </LightboxSlide>
-            ))}
-          </LightboxTrack>
-
-          <LightboxThumbRail>
-            {galleryImages.map((img, i) => (
-              <LightboxThumb
-                key={i}
-                type="button"
-                $active={i === activeImageIndex}
-                onClick={() => setActiveImageIndex(i)}
-                aria-label={`${t("home.goToImage")} ${i + 1}`}
-              >
-                <img src={img} alt={`${t("home.thumbnail")} ${i + 1}`} />
-              </LightboxThumb>
-            ))}
-          </LightboxThumbRail>
-
-          <SwipeHelp>{t("home.swipeHelp")}</SwipeHelp>
-        </Lightbox>
-      )}
-
-      <AsistenteIA />
-    </>
+      <Practical><PracticalImage src={space} alt="Interior de El Taller de Aguaymanto" loading="lazy" /><PracticalCopy><Label style={{ color: "#fff8ed" }}>06 — Visit the studio</Label><PracticalTitle>{t("home.process.calmStrong")}</PracticalTitle><Facts><Fact>Urbanización Les Roquetes · Vilanova del Vallès</Fact><Fact>Aproximadamente a 8 min de Granollers</Fact><Fact>Sesiones guiadas · Material incluido · Coffee corner</Fact></Facts><PrimaryLink to="/experiencias-ceramica-granollers">{t("home.ctaButton")}<LinkArrow aria-hidden="true" /></PrimaryLink></PracticalCopy></Practical>
+      {lightbox && <Lightbox role="dialog" aria-modal="true" aria-label={lightbox.alt} onClick={() => setLightbox(null)}><LightboxClose type="button" aria-label={t("home.close")} onClick={() => setLightbox(null)}><X size={21} /></LightboxClose><LightboxMedia onClick={(event) => event.stopPropagation()}>{lightbox.type === "video" ? <video src={lightbox.src} aria-label={lightbox.alt} controls autoPlay playsInline /> : <img src={lightbox.src} alt={lightbox.alt} />}</LightboxMedia></Lightbox>}
+    </Main>
   );
 };
 
