@@ -157,6 +157,18 @@ const MenuFoot = styled.p`
   text-transform: uppercase;
 `;
 
+const AdminLink = styled(MobileLink)`
+  margin-top: 1.2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba(23,63,53,.28);
+  border-radius: 999px;
+  font-family: Arial, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+`;
+
 const Header = () => {
   const { t, i18n } = useTranslation();
   const { pathname, hash } = useLocation();
@@ -191,6 +203,7 @@ const Header = () => {
       </HeaderShell>
       <MobilePanel $open={open} aria-hidden={!open}>
         {links.map(([to, label], index) => <MobileLink key={to} to={to} tabIndex={open ? 0 : -1}><span>{String(index + 1).padStart(2, "0")}.</span> {label}<MobileArrow aria-hidden="true" /></MobileLink>)}
+        <AdminLink to="/admin/reservas" tabIndex={open ? 0 : -1}><span>Admin</span><MobileArrow aria-hidden="true" /></AdminLink>
         <MenuFoot>Vilanova del Vallès · Barcelona</MenuFoot>
       </MobilePanel>
     </>

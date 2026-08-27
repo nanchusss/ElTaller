@@ -16,6 +16,8 @@ import QuienesSomos from "./Components/QuienesSomos/QuienesSomos.js"; // ajustá
 import Carta from "./Components/Carta/carta.js"; 
 import Experiencias from "./Components/Experiencias/Experiencias.js";
 import Voucher from "./Components/Voucher/Voucher.js"
+import VoucherRedeem from "./Components/Voucher/VoucherRedeem.js";
+import VoucherAdmin from "./Components/Voucher/VoucherAdmin.js";
 import WhatsAppButton from "./Components/WhatsAppButton/WhatsAppButton";
 
 const siteUrl = "https://eltaller-aguaymanto.com";
@@ -141,6 +143,9 @@ const App = () => {
           <Route path="/carta" element={<Carta />} />
           <Route path="/experiencias-ceramica-granollers" element={<Experiencias />} />
           <Route path="/regala-pinta-tu-ceramica-granollers" element={<Voucher/>}/>
+          <Route path="/reservar-voucher" element={<VoucherRedeem/>}/>
+          <Route path="/admin/vouchers" element={<VoucherAdmin/>}/>
+          <Route path="/admin/reservas" element={<VoucherAdmin/>}/>
           
         </Routes>
         <WhatsAppButton />

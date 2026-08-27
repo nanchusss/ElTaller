@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const nodemailer = require("nodemailer");
 const Stripe = require("stripe");
+const { MongoClient } = require("mongodb");
 
 const app = express();
 const PORT = process.env.PORT || 4242;
@@ -13,16 +14,37 @@ const API_BASE_URL = process.env.PUBLIC_API_BASE_URL || `http://localhost:${PORT
 const OWNER_NOTIFICATION_EMAIL = process.env.OWNER_NOTIFICATION_EMAIL || "";
 const PENDING_REMINDER_DELAY_HOURS = Number(process.env.PENDING_REMINDER_DELAY_HOURS || 4);
 const PENDING_REMINDER_CHECK_INTERVAL_MS = Number(process.env.PENDING_REMINDER_CHECK_INTERVAL_MS || 30 * 60 * 1000);
+const BOOKING_HOLD_MINUTES = Number(process.env.BOOKING_HOLD_MINUTES || 30);
+const INDIVIDUAL_SLOT_CAPACITY = 9;
 
 const PAYMENT_LINKS_BY_SLUG = {
   "pinta-tu-ceramica-granollers": "https://buy.stripe.com/3cI7sK7glejZcEv59K0RG00",
   "taller-ceramica-clases-granollers": "https://buy.stripe.com/28EbJ00RX0t933V31C0RG03",
   "ceramica-y-vino-granollers": "https://buy.stripe.com/cNi8wO1W1cbRcEv8lW0RG04",
 };
+const PRICE_IDS_BY_SLUG = {
+  "pinta-tu-ceramica-granollers": "price_1TNAyIC9ZvrasLvLTWqzab8z",
+  "taller-ceramica-clases-granollers": "price_1TNAyIC9ZvrasLvLOIuayD5u",
+  "ceramica-y-vino-granollers": "price_1TNAyIC9ZvrasLvLiiit1hBL",
+};
 
 const DATA_DIR = path.join(__dirname, "data");
 const BOOKINGS_FILE = path.join(DATA_DIR, "bookings.json");
 const VISITS_FILE = path.join(DATA_DIR, "visits.json");
+const VOUCHERS_FILE = path.join(DATA_DIR, "vouchers.json");
+const VOUCHER_SCHEDULE_FILE = path.join(DATA_DIR, "voucher-schedule.json");
+const mongoClient = process.env.MONGODB_URI ? new MongoClient(process.env.MONGODB_URI) : null;
+let mongoDbPromise = null;
+
+const getMongoDb = () => {
+  if (!mongoClient) return null;
+  if (!mongoDbPromise) {
+    mongoDbPromise = mongoClient.connect().then((client) => client.db(process.env.MONGODB_DB_NAME || "eltaller"));
+  }
+  return mongoDbPromise;
+};
+
+const storageKey = (filePath) => path.basename(filePath, path.extname(filePath));
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -53,6 +75,27 @@ const ensureDataFile = async (filePath, fallback) => {
 };
 
 const readJson = async (filePath, fallback) => {
+  const mongoDb = getMongoDb();
+  if (mongoDb) {
+    const db = await mongoDb;
+    const document = await db.collection("app_state").findOne({ _id: storageKey(filePath) });
+    if (document?.data) return document.data;
+
+    // Primera conexión: importa automáticamente los datos locales existentes.
+    let initialData = fallback;
+    try {
+      const raw = await fs.promises.readFile(filePath, "utf8");
+      initialData = JSON.parse(raw);
+    } catch {
+      // No hay datos locales que migrar.
+    }
+    await db.collection("app_state").updateOne(
+      { _id: storageKey(filePath) },
+      { $setOnInsert: { data: initialData, createdAt: new Date() }, $set: { updatedAt: new Date() } },
+      { upsert: true }
+    );
+    return initialData;
+  }
   await ensureDataFile(filePath, fallback);
   const raw = await fs.promises.readFile(filePath, "utf8");
   try {
@@ -63,6 +106,16 @@ const readJson = async (filePath, fallback) => {
 };
 
 const writeJson = async (filePath, data) => {
+  const mongoDb = getMongoDb();
+  if (mongoDb) {
+    const db = await mongoDb;
+    await db.collection("app_state").updateOne(
+      { _id: storageKey(filePath) },
+      { $set: { data, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } },
+      { upsert: true }
+    );
+    return;
+  }
   await fs.promises.writeFile(filePath, JSON.stringify(data, null, 2), "utf8");
 };
 
@@ -123,16 +176,101 @@ const sendEmail = async ({ to, subject, html }) => {
   return { sent: true };
 };
 
-const storePendingBooking = async (reserva, paymentUrl) => {
+let bookingWriteQueue = Promise.resolve();
+const withBookingLock = (work) => {
+  const result = bookingWriteQueue.then(work, work);
+  bookingWriteQueue = result.catch(() => {});
+  return result;
+};
+
+const isActiveBooking = (booking, now = Date.now()) => {
+  if (["paid", "voucher", "manual"].includes(booking?.status)) return true;
+  if (booking?.status !== "pending") return false;
+  const createdAt = new Date(booking.createdAt || 0).getTime();
+  return Number.isFinite(createdAt) && now - createdAt < BOOKING_HOLD_MINUTES * 60 * 1000;
+};
+
+const voucherActivitySlug = (voucherId) => ({
+  pinta: "pinta-tu-ceramica-granollers",
+  vino: "ceramica-y-vino-granollers",
+  clases: "taller-ceramica-clases-granollers",
+  "dos-sesiones": "crea-tu-ceramica-y-decorala",
+}[voucherId] || `voucher-${voucherId}`);
+
+const voucherSessionsRequired = (voucherId) => voucherId === "dos-sesiones" ? 2 : 1;
+
+const isAdmin = (req) => {
+  const configuredEmail = process.env.VOUCHER_ADMIN_EMAIL || "nanchusss@icloud.com";
+  const configured = process.env.VOUCHER_ADMIN_PASSWORD;
+  return !!configured && !!configuredEmail && req.headers["x-admin-email"] === configuredEmail.toLowerCase() && req.headers.authorization === `Bearer ${configured}`;
+};
+
+const isVoucherSync = (req) => {
+  const configured = process.env.VOUCHER_SYNC_SECRET;
+  return !!configured && req.headers.authorization === `Bearer ${configured}`;
+};
+
+const getSlotKey = (reserva) => {
+  const startTime = String(reserva?.horario || "").match(/\d{1,2}:\d{2}/)?.[0] || "";
+  return reserva?.dateKey && startTime ? `${reserva.dateKey}|${startTime}` : "";
+};
+
+const getActiveSlots = (items = []) => {
+  const slots = {};
+  items.filter((booking) => isActiveBooking(booking)).forEach((booking) => {
+    const key = getSlotKey(booking.reserva);
+    if (!key) return;
+    const personas = Math.max(1, Number(booking.reserva?.personas) || 1);
+    if (!slots[key]) slots[key] = { slug: booking.reserva?.slug || "", personas: 0 };
+    slots[key].personas += personas;
+  });
+  return slots;
+};
+
+const storePendingBooking = async (reserva, paymentUrl) => withBookingLock(async () => {
   const bookings = await readJson(BOOKINGS_FILE, { items: [] });
-  bookings.items.push({
+  const slotKey = getSlotKey(reserva);
+  const personas = Number(reserva.personas);
+  if (!slotKey || !Number.isInteger(personas) || personas < 1 || personas > INDIVIDUAL_SLOT_CAPACITY) {
+    const error = new Error("Invalid booking slot or party size");
+    error.code = "INVALID_BOOKING";
+    throw error;
+  }
+  const occupied = getActiveSlots(bookings.items || [])[slotKey];
+  if (occupied?.slug && occupied.slug !== reserva.slug) {
+    const error = new Error("Este horario ya está reservado para otra actividad.");
+    error.code = "SLOT_ACTIVITY_CONFLICT";
+    throw error;
+  }
+  if ((occupied?.personas || 0) + personas > INDIVIDUAL_SLOT_CAPACITY) {
+    const error = new Error("No quedan suficientes plazas en este horario.");
+    error.code = "SLOT_CAPACITY_EXCEEDED";
+    throw error;
+  }
+  const booking = {
     id: uid(),
     createdAt: new Date().toISOString(),
     status: "pending",
     paymentUrl,
     reserva,
-  });
+  };
+  bookings.items.push(booking);
   await writeJson(BOOKINGS_FILE, bookings);
+  return booking;
+});
+
+const markBookingPaidById = async ({ bookingId, customerEmail, customerName, stripeSessionId }) => {
+  if (!bookingId) return null;
+  return withBookingLock(async () => {
+    const bookings = await readJson(BOOKINGS_FILE, { items: [] });
+    const target = (bookings.items || []).find((item) => item.id === bookingId);
+    if (!target || target.status !== "pending") return null;
+    target.status = "paid";
+    target.paidAt = new Date().toISOString();
+    target.stripe = { sessionId: stripeSessionId, paymentLinkId: null, customerEmail: customerEmail || target.reserva?.email || "", customerName: customerName || target.reserva?.nombre || "" };
+    await writeJson(BOOKINGS_FILE, bookings);
+    return target;
+  });
 };
 
 const markLatestBookingPaid = async ({ customerEmail, customerName, stripeSessionId, paymentLinkId }) => {
@@ -266,7 +404,11 @@ const sendPendingReservationReminders = async () => {
 };
 
 const buildWeeklyReport = async () => {
-  const visits = await readJson(VISITS_FILE, { visitsByDay: {}, lastWeeklyReportWeek: null });
+  const [visits, bookings, schedule] = await Promise.all([
+    readJson(VISITS_FILE, { visitsByDay: {}, lastWeeklyReportWeek: null }),
+    readJson(BOOKINGS_FILE, { items: [] }),
+    readJson(VOUCHER_SCHEDULE_FILE, { slots: [] }),
+  ]);
   const dates = getLastNDates(7);
 
   let totalVisits = 0;
@@ -291,11 +433,39 @@ const buildWeeklyReport = async () => {
     .map(([route, count]) => `<tr><td style=\"padding:6px 10px;border:1px solid #ddd;\">${route}</td><td style=\"padding:6px 10px;border:1px solid #ddd;\">${count}</td></tr>`)
     .join("");
 
+  const occupied = getActiveSlots(bookings.items || []);
+  const today = new Date().toISOString().slice(0, 10);
+  const activityNames = {
+    "pinta-tu-ceramica-granollers": "Pinta tu cerámica",
+    "ceramica-y-vino-granollers": "Cerámica + vino",
+    "taller-ceramica-clases-granollers": "Clases semanales",
+    "crea-tu-ceramica-y-decorala": "Crea tu cerámica y decórala",
+  };
+  const capacityRows = (schedule.slots || [])
+    .filter((slot) => slot.enabled !== false && slot.date >= today)
+    .sort((a, b) => `${a.date}|${a.time}`.localeCompare(`${b.date}|${b.time}`))
+    .map((slot) => {
+      const current = occupied[`${slot.date}|${slot.time}`];
+      const used = current?.personas || 0;
+      const remaining = Math.max(0, INDIVIDUAL_SLOT_CAPACITY - used);
+      const activity = current?.slug ? (activityNames[current.slug] || current.slug) : "Disponible para todas";
+      return `<tr><td style="padding:7px;border:1px solid #ddd;">${slot.date}</td><td style="padding:7px;border:1px solid #ddd;">${slot.time}</td><td style="padding:7px;border:1px solid #ddd;">${activity}</td><td style="padding:7px;border:1px solid #ddd;text-align:center;">${used}</td><td style="padding:7px;border:1px solid #ddd;text-align:center;font-weight:700;">${remaining}</td></tr>`;
+    }).join("");
+  const weekStart = Date.now() - 7 * 86400000;
+  const weeklyBookings = (bookings.items || []).filter((booking) => {
+    const created = new Date(booking.createdAt || 0).getTime();
+    return created >= weekStart && ["paid", "voucher", "manual"].includes(booking.status);
+  });
+  const weeklyPlaces = weeklyBookings.reduce((sum, booking) => sum + (Number(booking.reserva?.personas) || 1), 0);
+
   return {
     period: `${dates[0]} to ${dates[dates.length - 1]}`,
     totalVisits,
     uniqueVisitors: uniqueVisitors.size,
     routesTableHtml: rows || "<tr><td style=\"padding:6px 10px;border:1px solid #ddd;\">No data</td><td style=\"padding:6px 10px;border:1px solid #ddd;\">0</td></tr>",
+    capacityTableHtml: capacityRows || "<tr><td colspan=\"5\" style=\"padding:8px;border:1px solid #ddd;\">No hay próximos horarios abiertos.</td></tr>",
+    weeklyBookings: weeklyBookings.length,
+    weeklyPlaces,
   };
 };
 
@@ -311,8 +481,16 @@ const sendWeeklyReportIfDue = async ({ force = false } = {}) => {
 
   const subject = `Informe semanal El Taller (${report.period})`;
   const html = `
-    <h2>Informe semanal de trafico web</h2>
+    <h2>Control semanal de reservas y aforo</h2>
     <p><strong>Periodo:</strong> ${report.period}</p>
+    <p><strong>Nuevas reservas confirmadas:</strong> ${report.weeklyBookings}</p>
+    <p><strong>Plazas vendidas/canjeadas:</strong> ${report.weeklyPlaces}</p>
+    <h3>Próximos horarios</h3>
+    <table style="border-collapse:collapse;width:100%;max-width:760px;">
+      <thead><tr><th style="padding:7px;border:1px solid #ddd;text-align:left;">Fecha</th><th style="padding:7px;border:1px solid #ddd;text-align:left;">Hora</th><th style="padding:7px;border:1px solid #ddd;text-align:left;">Actividad</th><th style="padding:7px;border:1px solid #ddd;">Ocupadas</th><th style="padding:7px;border:1px solid #ddd;">Libres</th></tr></thead>
+      <tbody>${report.capacityTableHtml}</tbody>
+    </table>
+    <h2 style="margin-top:28px;">Tráfico web</h2>
     <p><strong>Visitas totales:</strong> ${report.totalVisits}</p>
     <p><strong>Visitantes unicos:</strong> ${report.uniqueVisitors}</p>
     <h3>Paginas mas visitadas</h3>
@@ -359,12 +537,9 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async
     const session = event.data.object;
 
     try {
-      const booking = await markLatestBookingPaid({
-        customerEmail: session.customer_details?.email || session.customer_email,
-        customerName: session.customer_details?.name,
-        stripeSessionId: session.id,
-        paymentLinkId: session.payment_link,
-      });
+      const booking = session.metadata?.bookingId
+        ? await markBookingPaidById({ bookingId: session.metadata.bookingId, customerEmail: session.customer_details?.email || session.customer_email, customerName: session.customer_details?.name, stripeSessionId: session.id })
+        : await markLatestBookingPaid({ customerEmail: session.customer_details?.email || session.customer_email, customerName: session.customer_details?.name, stripeSessionId: session.id, paymentLinkId: session.payment_link });
 
       if (booking) {
         await sendPaidBookingNotification(booking);
@@ -380,15 +555,172 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Email");
   if (req.method === "OPTIONS") return res.status(204).end();
   return next();
 });
 
 app.use(express.json());
 
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, apiBaseUrl: API_BASE_URL });
+app.get("/api/health", async (_req, res) => {
+  try {
+    const mongoDb = getMongoDb();
+    if (mongoDb) await (await mongoDb).command({ ping: 1 });
+    res.json({ ok: true, apiBaseUrl: API_BASE_URL, storage: mongoDb ? "mongodb" : "local-json" });
+  } catch (err) {
+    res.status(503).json({ ok: false, storage: "mongodb-error", error: err.message });
+  }
+});
+
+app.get("/api/booking-availability", async (_req, res) => {
+  try {
+    const bookings = await readJson(BOOKINGS_FILE, { items: [] });
+    return res.json({ capacity: INDIVIDUAL_SLOT_CAPACITY, slots: getActiveSlots(bookings.items || []) });
+  } catch (err) {
+    console.error("[api] booking-availability error", err);
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+app.get("/api/voucher-slots", async (_req, res) => {
+  try {
+    const [schedule, bookings] = await Promise.all([
+      readJson(VOUCHER_SCHEDULE_FILE, { slots: [] }),
+      readJson(BOOKINGS_FILE, { items: [] }),
+    ]);
+    const occupied = getActiveSlots(bookings.items || []);
+    const slots = (schedule.slots || []).filter((slot) => slot.enabled !== false).map((slot) => {
+      const key = `${slot.date}|${slot.time}`;
+      const current = occupied[key];
+      return { ...slot, occupiedSlug: current?.slug || "", occupied: current?.personas || 0, remaining: Math.max(0, INDIVIDUAL_SLOT_CAPACITY - (current?.personas || 0)) };
+    }).filter((slot) => slot.remaining > 0);
+    return res.json({ capacity: INDIVIDUAL_SLOT_CAPACITY, slots });
+  } catch (err) {
+    console.error("[api] voucher-slots error", err);
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+app.post("/api/vouchers/register", async (req, res) => {
+  if (!isVoucherSync(req)) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const { code, voucherId, recipientName, email, stripeSessionId, issuedAt, expiresAt } = req.body || {};
+    if (!code || !voucherId || !stripeSessionId) return res.status(400).json({ error: "Missing voucher data" });
+    const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
+    if (!vouchers.items.some((item) => item.code === code)) {
+      vouchers.items.push({ code, voucherId, recipientName: recipientName || "", email: email || "", stripeSessionId, createdAt: new Date().toISOString(), issuedAt: issuedAt || new Date().toISOString(), expiresAt: expiresAt || null, status: "available" });
+      await writeJson(VOUCHERS_FILE, vouchers);
+    }
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("[api] register voucher error", err);
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+app.post("/api/vouchers/lookup", async (req, res) => {
+  const code = String(req.body?.code || "").trim().toUpperCase();
+  const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
+  const voucher = vouchers.items.find((item) => item.code === code);
+  if (!voucher) return res.status(404).json({ error: "Código de voucher no válido." });
+  if (voucher.expiresAt && new Date(voucher.expiresAt).getTime() < Date.now()) return res.status(410).json({ error: "Este voucher ha vencido." });
+  if (voucher.status !== "available") return res.status(409).json({ error: "Este voucher ya fue canjeado." });
+  return res.json({ code: voucher.code, voucherId: voucher.voucherId, recipientName: voucher.recipientName, sessionsRequired: voucherSessionsRequired(voucher.voucherId), activitySlug: voucherActivitySlug(voucher.voucherId) });
+});
+
+app.post("/api/vouchers/redeem", async (req, res) => withBookingLock(async () => {
+  try {
+    const code = String(req.body?.code || "").trim().toUpperCase();
+    const selections = Array.isArray(req.body?.slots) ? req.body.slots : [];
+    const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
+    const voucher = vouchers.items.find((item) => item.code === code);
+    if (!voucher) return res.status(404).json({ error: "Código de voucher no válido." });
+    if (voucher.expiresAt && new Date(voucher.expiresAt).getTime() < Date.now()) return res.status(410).json({ error: "Este voucher ha vencido." });
+    if (voucher.status !== "available") return res.status(409).json({ error: "Este voucher ya fue canjeado." });
+    const required = voucherSessionsRequired(voucher.voucherId);
+    if (selections.length !== required || new Set(selections.map((slot) => `${slot.date}|${slot.time}`)).size !== required) {
+      return res.status(400).json({ error: `Selecciona ${required} ${required === 1 ? "turno" : "turnos diferentes"}.` });
+    }
+    const schedule = await readJson(VOUCHER_SCHEDULE_FILE, { slots: [] });
+    const enabledKeys = new Set((schedule.slots || []).filter((slot) => slot.enabled !== false).map((slot) => `${slot.date}|${slot.time}`));
+    if (selections.some((slot) => !enabledKeys.has(`${slot.date}|${slot.time}`))) return res.status(409).json({ error: "Uno de los horarios ya no está disponible." });
+    const bookings = await readJson(BOOKINGS_FILE, { items: [] });
+    const active = getActiveSlots(bookings.items || []);
+    const slug = voucherActivitySlug(voucher.voucherId);
+    for (const slot of selections) {
+      const occupied = active[`${slot.date}|${slot.time}`];
+      if (occupied?.slug && occupied.slug !== slug) return res.status(409).json({ error: "Uno de los horarios pertenece ya a otra actividad." });
+      if ((occupied?.personas || 0) >= INDIVIDUAL_SLOT_CAPACITY) return res.status(409).json({ error: "Uno de los horarios ya está completo." });
+    }
+    const now = new Date().toISOString();
+    selections.forEach((slot, index) => bookings.items.push({ id: uid(), createdAt: now, status: "voucher", reserva: { nombre: voucher.recipientName, email: voucher.email, personas: 1, fecha: slot.date, dateKey: slot.date, horario: slot.time, tipo: voucher.voucherId, slug, voucherCode: code, sessionNumber: index + 1 } }));
+    voucher.status = "redeemed";
+    voucher.redeemedAt = now;
+    voucher.slots = selections;
+    await Promise.all([writeJson(BOOKINGS_FILE, bookings), writeJson(VOUCHERS_FILE, vouchers)]);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("[api] redeem voucher error", err);
+    return res.status(500).json({ error: "No se pudo canjear el voucher." });
+  }
+}));
+
+app.get("/api/admin/voucher-schedule", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  const [schedule, bookings] = await Promise.all([readJson(VOUCHER_SCHEDULE_FILE, { slots: [] }), readJson(BOOKINGS_FILE, { items: [] })]);
+  return res.json({ slots: schedule.slots || [], occupied: getActiveSlots(bookings.items || []), capacity: INDIVIDUAL_SLOT_CAPACITY });
+});
+
+app.put("/api/admin/voucher-schedule", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  const slots = Array.isArray(req.body?.slots) ? req.body.slots : [];
+  const normalized = slots.map((slot) => ({ date: String(slot.date || "").slice(0, 10), time: String(slot.time || "").slice(0, 5), enabled: slot.enabled !== false })).filter((slot) => /^\d{4}-\d{2}-\d{2}$/.test(slot.date) && /^\d{2}:\d{2}$/.test(slot.time));
+  await writeJson(VOUCHER_SCHEDULE_FILE, { slots: normalized });
+  return res.json({ ok: true, slots: normalized });
+});
+
+app.post("/api/admin/manual-booking", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  return withBookingLock(async () => {
+    try {
+      const { date, time, slug, activityName, customerName, personas } = req.body || {};
+      const quantity = Number.parseInt(personas, 10);
+      if (!date || !time || !slug || !Number.isInteger(quantity) || quantity < 1 || quantity > INDIVIDUAL_SLOT_CAPACITY) return res.status(400).json({ error: "Completa horario, actividad y cantidad." });
+      const schedule = await readJson(VOUCHER_SCHEDULE_FILE, { slots: [] });
+      if (!(schedule.slots || []).some((slot) => slot.date === date && slot.time === time && slot.enabled !== false)) return res.status(409).json({ error: "Ese horario no está abierto." });
+      const bookings = await readJson(BOOKINGS_FILE, { items: [] });
+      const key = `${date}|${time}`;
+      const occupied = getActiveSlots(bookings.items || [])[key];
+      if (occupied?.slug && occupied.slug !== slug) return res.status(409).json({ error: "El turno ya pertenece a otra actividad." });
+      if ((occupied?.personas || 0) + quantity > INDIVIDUAL_SLOT_CAPACITY) return res.status(409).json({ error: `Solo quedan ${Math.max(0, INDIVIDUAL_SLOT_CAPACITY - (occupied?.personas || 0))} plazas.` });
+      bookings.items.push({ id: uid(), createdAt: new Date().toISOString(), status: "manual", reserva: { nombre: String(customerName || "Venta manual").trim(), email: "", telefono: "", personas: quantity, fecha: date, dateKey: date, horario: time, tipo: activityName || slug, slug, source: "manual" } });
+      await writeJson(BOOKINGS_FILE, bookings);
+      return res.json({ ok: true, occupied: (occupied?.personas || 0) + quantity, remaining: INDIVIDUAL_SLOT_CAPACITY - (occupied?.personas || 0) - quantity });
+    } catch (err) {
+      console.error("[api] manual booking error", err);
+      return res.status(500).json({ error: "No se pudo registrar la venta manual." });
+    }
+  });
+});
+
+app.put("/api/admin/manual-capacity", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  return withBookingLock(async () => {
+    const { date, time, slug, activityName } = req.body || {};
+    const desiredManual = Number.parseInt(req.body?.personas, 10);
+    if (!date || !time || !slug || !Number.isInteger(desiredManual) || desiredManual < 0 || desiredManual > INDIVIDUAL_SLOT_CAPACITY) return res.status(400).json({ error: "Datos de aforo no válidos." });
+    const bookings = await readJson(BOOKINGS_FILE, { items: [] });
+    const key = `${date}|${time}`;
+    const nonManual = (bookings.items || []).filter((item) => isActiveBooking(item) && item.status !== "manual" && getSlotKey(item.reserva) === key);
+    const occupiedBySales = nonManual.reduce((sum, item) => sum + (Number(item.reserva?.personas) || 1), 0);
+    const conflicting = nonManual.find((item) => item.reserva?.slug && item.reserva.slug !== slug);
+    if (conflicting) return res.status(409).json({ error: "El turno contiene ventas confirmadas de otra actividad." });
+    if (occupiedBySales + desiredManual > INDIVIDUAL_SLOT_CAPACITY) return res.status(409).json({ error: `Ya hay ${occupiedBySales} plazas confirmadas; el máximo es 9.` });
+    bookings.items = (bookings.items || []).filter((item) => !(item.status === "manual" && getSlotKey(item.reserva) === key));
+    if (desiredManual > 0) bookings.items.push({ id: uid(), createdAt: new Date().toISOString(), status: "manual", reserva: { nombre: "Ajuste manual", email: "", telefono: "", personas: desiredManual, fecha: date, dateKey: date, horario: time, tipo: activityName || slug, slug, source: "manual" } });
+    await writeJson(BOOKINGS_FILE, bookings);
+    return res.json({ ok: true, occupied: occupiedBySales + desiredManual, remaining: INDIVIDUAL_SLOT_CAPACITY - occupiedBySales - desiredManual });
+  });
 });
 
 app.post("/api/create-checkout-session", async (req, res) => {
@@ -398,16 +730,31 @@ app.post("/api/create-checkout-session", async (req, res) => {
       return res.status(400).json({ error: "Missing reserva.slug" });
     }
 
-    const paymentUrl = PAYMENT_LINKS_BY_SLUG[reserva.slug];
-    if (!paymentUrl) {
+    const priceId = PRICE_IDS_BY_SLUG[reserva.slug];
+    if (!priceId) {
       return res.status(400).json({ error: "Unknown activity slug" });
     }
+    if (!stripe) return res.status(503).json({ error: "Stripe no está configurado." });
 
-    await storePendingBooking(reserva, paymentUrl);
+    const booking = await storePendingBooking(reserva, "");
+    const origin = req.headers.origin || process.env.PUBLIC_SITE_URL || "http://localhost:3000";
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      line_items: [{ price: priceId, quantity: Number(reserva.personas) }],
+      customer_email: reserva.email,
+      success_url: `${origin}/gracias?reserva=1`,
+      cancel_url: `${origin}/reservas?cancelled=1`,
+      expires_at: Math.floor(Date.now() / 1000) + BOOKING_HOLD_MINUTES * 60,
+      metadata: { bookingId: booking.id, slug: reserva.slug, dateKey: reserva.dateKey, horario: reserva.horario, personas: String(reserva.personas) },
+    });
+    booking.paymentUrl = session.url;
 
-    return res.json({ url: paymentUrl });
+    return res.json({ url: session.url });
   } catch (err) {
     console.error("[api] create-checkout-session error", err);
+    if (["INVALID_BOOKING", "SLOT_ACTIVITY_CONFLICT", "SLOT_CAPACITY_EXCEEDED"].includes(err.code)) {
+      return res.status(409).json({ error: err.message, code: err.code });
+    }
     return res.status(500).json({ error: "Server error" });
   }
 });

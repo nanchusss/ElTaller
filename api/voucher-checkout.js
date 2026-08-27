@@ -12,6 +12,7 @@ module.exports = async (req, res) => {
   const giverName = clean(body.giverName);
   const email = clean(body.email, 254);
   const message = clean(body.message, 400);
+  const language = body.language === "ca" ? "ca" : "es";
 
   if (!voucher || !recipientName || !giverName || !/^\S+@\S+\.\S+$/.test(email)) {
     return res.status(400).json({ error: "Completa los datos del voucher." });
@@ -22,11 +23,16 @@ module.exports = async (req, res) => {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [{ price: voucher.priceId, quantity: 1 }],
+      line_items: [{
+        ...(voucher.priceId
+          ? { price: voucher.priceId }
+          : { price_data: { currency: "eur", unit_amount: voucher.amount, product_data: { name: voucher.name } } }),
+        quantity: 1,
+      }],
       customer_email: email,
       success_url: `${origin}/gracias?voucher=1`,
       cancel_url: `${origin}/regala-pinta-tu-ceramica-granollers?cancelled=1`,
-      metadata: { voucherId: clean(body.voucherId, 30), recipientName, giverName, message },
+      metadata: { voucherId: clean(body.voucherId, 30), recipientName, giverName, message, language },
     });
     return res.status(200).json({ url: session.url });
   } catch (error) {

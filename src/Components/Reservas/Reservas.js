@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
@@ -353,12 +353,43 @@ const Reservas = () => {
   const [tipoSeleccionado] = useState(experienciaInicial);
   const [step, setStep] = useState(1);
   const [fecha, setFecha] = useState(null);
+  const [horario, setHorario] = useState("");
+  const [availability, setAvailability] = useState({ capacity: 9, slots: {} });
+  const [scheduleSlots, setScheduleSlots] = useState([]);
 
   const [formData, setFormData] = useState({
     nombre: "",
     email: "",
     telefono: "",
+    personas: "1",
   });
+
+  const loadAvailability = async () => {
+    try {
+      const [availabilityResponse, scheduleResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/booking-availability`),
+        fetch(`${API_BASE_URL}/api/voucher-slots`),
+      ]);
+      if (!availabilityResponse.ok || !scheduleResponse.ok) throw new Error("availability unavailable");
+      const [data, schedule] = await Promise.all([availabilityResponse.json(), scheduleResponse.json()]);
+      setAvailability({ capacity: data.capacity || 9, slots: data.slots || {} });
+      setScheduleSlots(schedule.slots || []);
+    } catch (_error) {
+      // El servidor vuelve a validar antes de aceptar la reserva.
+    }
+  };
+
+  useEffect(() => { loadAvailability(); }, []);
+
+  const toDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const getSlotAvailability = (date, horario) => {
+    const startTime = String(horario || "").match(/\d{1,2}:\d{2}/)?.[0];
+    if (!date || !startTime) return { available: false, remaining: 0 };
+    const occupied = availability.slots[`${toDateKey(date)}|${startTime}`];
+    if (!occupied) return { available: true, remaining: availability.capacity };
+    const sameActivity = occupied.slug === tipoSeleccionado?.slug;
+    return { available: sameActivity && occupied.personas < availability.capacity, remaining: sameActivity ? Math.max(0, availability.capacity - occupied.personas) : 0 };
+  };
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({
     nombre: "",
@@ -412,21 +443,6 @@ const Reservas = () => {
 
     if (formError) setFormError("");
   };
-  // Mapa de disponibilidad explícita por fecha (YYYY-MM-DD) y por actividad.
-  // Pinta cerámica (37€):
-  // - 17:00 en: 04/09, 10/09, 11/09, 18/09, 25/09
-  // - 10:00 en: 12/09, 19/09
-  // Cerámica + vino: mismo día, turno 2 horas más tarde.
-  const availabilityMap = {
-    "2026-09-04": { pinta: ["17:00"], vino: ["19:00"] },
-    "2026-09-10": { pinta: ["17:00"], vino: ["19:00"] },
-    "2026-09-11": { pinta: ["17:00"], vino: ["19:00"] },
-    "2026-09-18": { pinta: ["17:00"], vino: ["19:00"] },
-    "2026-09-25": { pinta: ["17:00"], vino: ["19:00"] },
-    "2026-09-12": { pinta: ["10:00"], vino: ["12:00"] },
-    "2026-09-19": { pinta: ["10:00"], vino: ["12:00"] },
-  };
-
   const isStrictlyFuture = (date) => {
     const selected = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     const today = new Date();
@@ -438,74 +454,18 @@ const Reservas = () => {
     // Solo permitir reservas en fechas futuras.
     if (!isStrictlyFuture(date)) return false;
 
-    const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
-
-    // Clases regulares: sábados desde 12 de septiembre de 2026 (inclusive), 10:00-12:00
-    if (tipo.includes("clase")) {
-      const selected = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      const startClasses = new Date(2026, 8, 12); // septiembre = 8
-      const isSaturday = date.getDay() === 6;
-
-      if (!(selected >= startClasses && isSaturday)) return false;
-
-      // Excluir los dos últimos sábados de diciembre del año
-      const year = selected.getFullYear();
-      const dec = 11; // diciembre
-      const saturdays = [];
-      for (let d = 1; d <= 31; d++) {
-        const dt = new Date(year, dec, d);
-        if (dt.getMonth() !== dec) break;
-        if (dt.getDay() === 6) saturdays.push(new Date(year, dec, d));
-      }
-
-      const lastTwo = saturdays.slice(-2).map((d) => d.getDate());
-      if (lastTwo.includes(selected.getDate())) return false;
-
-      return true;
-    }
-
-    // Para otras actividades (pinta/vino) sólo fechas explícitas en availabilityMap
-    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
-      date.getDate()
-    ).padStart(2, "0")}`;
-
-    if (!availabilityMap[key]) return false;
-
-    // Priorizar 'vino' cuando el tipo contenga ambos términos
-    if (tipo.includes("vino")) return !!availabilityMap[key].vino;
-    if (tipo.includes("pinta")) return !!availabilityMap[key].pinta;
-
-    // Para otros tipos, no disponible por defecto
-    return false;
+    return getHorarios(date).length > 0;
   };
 
   const isDisabledDay = ({ date }) => !isAvailable(date);
 
   const getHorarios = (selectedDate = fecha) => {
-    const tipo = tipoSeleccionado?.tipo?.toLowerCase() || "";
-
-    // Clases: horario fijo
-    if (tipo.includes("clase")) {
-      if (!selectedDate) return [];
-      const selected = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
-      const startClasses = new Date(2026, 8, 12);
-      if (selected >= startClasses && selected.getDay() === 6) return ["10:00 - 12:00"];
-      return [];
-    }
-
-    // Para pinta / vino: usar slots sólo si la fecha está en availabilityMap
-    if (selectedDate) {
-      const key = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(
-        selectedDate.getDate()
-      ).padStart(2, "0")}`;
-
-      if (availabilityMap[key]) {
-        if (tipo.includes("vino")) return availabilityMap[key].vino || [];
-        if (tipo.includes("pinta")) return availabilityMap[key].pinta || [];
-      }
-    }
-
-    return [];
+    if (!selectedDate) return [];
+    const key = toDateKey(selectedDate);
+    return scheduleSlots
+      .filter((slot) => slot.date === key && slot.enabled !== false && getSlotAvailability(selectedDate, slot.time).available)
+      .map((slot) => slot.time)
+      .sort();
   };
 
   const formatHorarioVisible = (value) => {
@@ -532,9 +492,7 @@ const Reservas = () => {
 
     setFormError("");
 
-    const esClase = tipoSeleccionado?.tipo?.toLowerCase().includes("clase");
-    const horarioAsignado = getHorarios(fecha)[0] || "";
-    const horarioFinal = esClase ? horarioAsignado || "10:00 - 12:00" : horarioAsignado;
+    const horarioFinal = horario;
 
     if (!horarioFinal) {
       setFormError(t("reservas.errorHorario"));
@@ -550,7 +508,9 @@ const Reservas = () => {
       nombre: formData.nombre.trim(),
       email: formData.email.trim(),
       telefono: formData.telefono.trim(),
+      personas: Number(formData.personas),
       fecha: fecha?.toLocaleDateString(),
+      dateKey: toDateKey(fecha),
       horario: horarioFinal,
       tipo: tipoSeleccionado?.tipo || tipoSeleccionado?.titulo || "",
       precio: tipoSeleccionado?.precio || "",
@@ -566,23 +526,20 @@ const Reservas = () => {
         body: JSON.stringify({ reserva }),
       });
 
-      if (!response.ok) {
-        throw new Error("No se pudo crear la sesion de pago");
-      }
-
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data?.error || "No se pudo crear la sesión de pago");
+      }
 
       if (!data?.url) {
         throw new Error("No se recibio la URL de pago");
       }
 
       window.location.href = data.url;
-    } catch (_error) {
-      if (tipoSeleccionado?.paymentLink) {
-        window.location.href = tipoSeleccionado.paymentLink;
-      } else {
-        setFormError(t("reservas.errorPago"));
-      }
+    } catch (error) {
+      await loadAvailability();
+      setFormError(error.message || t("reservas.errorPago"));
     }
   };
 
@@ -632,6 +589,7 @@ const Reservas = () => {
                 next2Label={<ChevronsRight aria-label="Año siguiente" />}
                 onChange={(value) => {
                   setFecha(value);
+                  setHorario("");
                   setStep(2);
                 }}
                 value={fecha}
@@ -652,14 +610,22 @@ const Reservas = () => {
               <SummaryDate>{fecha?.toLocaleDateString()}</SummaryDate>
               <TimeNotice>
                 <FaClock />
-                <TimeText>{formatHorarioVisible(getHorarios(fecha)[0])}</TimeText>
+                <TimeText>{horario ? formatHorarioVisible(horario) : "Elige un horario"}</TimeText>
               </TimeNotice>
               <PriceLine>
                 {t("reservas.precioLabel")} <PriceStrong>{tipoSeleccionado.precio}</PriceStrong>
               </PriceLine>
+              <PriceLine>Máximo 9 personas por horario · una sola actividad</PriceLine>
             </SummaryCard>
 
             <Form onSubmit={handleSubmit} noValidate>
+              <select required value={horario} onChange={(e)=>setHorario(e.target.value)} style={{padding:".96rem",fontSize:"1rem"}}>
+                <option value="">Seleccionar horario</option>
+                {getHorarios(fecha).map((time)=><option key={time} value={time}>{formatHorarioVisible(time)} · {getSlotAvailability(fecha,time).remaining} plazas</option>)}
+              </select>
+              <select required value={formData.personas} onChange={(e)=>setFormData({...formData,personas:e.target.value})} style={{padding:".96rem",fontSize:"1rem"}}>
+                {Array.from({length:Math.max(1,horario?getSlotAvailability(fecha,horario).remaining:9)},(_,i)=>i+1).map((count)=><option key={count} value={count}>{count} {count===1?"persona":"personas"}</option>)}
+              </select>
               <Input
                 type="text"
                 aria-label={t("reservas.placeholderNombreCorto")}
@@ -707,6 +673,7 @@ const Reservas = () => {
                 aria-invalid={!!fieldErrors.telefono}
               />
               {fieldErrors.telefono && <FieldError>{fieldErrors.telefono}</FieldError>}
+
 
               {formError && (
                 <p style={{ color: "#d67447", fontSize: "0.95rem" }}>{formError}</p>
