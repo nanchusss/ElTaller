@@ -213,31 +213,99 @@ const DayHead = styled.button`
   }
 `;
 const Editor = styled.div`
-  padding: 0 1rem 1rem;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.8rem;
   background: #fbfaf6;
 `;
 const Slot = styled.div`
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.65rem;
-  padding: 1rem 0;
-  border-top: 1px solid #e5e0d6;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid ${({ $claimed }) => ($claimed ? "#badb45" : "#e1ded6")};
+  border-radius: 20px;
+  background: ${({ $claimed }) => ($claimed ? "#f3f9de" : "#fff")};
+  box-shadow: ${({ $claimed }) =>
+    $claimed ? "0 12px 30px rgba(63,89,34,.09)" : "none"};
   @media (min-width: 580px) {
-    grid-template-columns: 130px 1fr auto;
+    grid-template-columns: 150px 1fr auto;
     align-items: center;
+  }
+`;
+const TimeInput = styled(Input)`
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: Georgia, serif;
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
+  &:focus { outline: none; }
+`;
+const Switch = styled.label`
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  input { position:absolute;opacity:0;pointer-events:none; }
+  i {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: ${({ $on }) => ($on ? "#173f35" : "#d9d9d2")};
+    transition: .2s;
+  }
+  i::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: ${({ $on }) => ($on ? "21px" : "3px")};
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: ${({ $on }) => ($on ? "#dfff72" : "#fff")};
+    transition: .2s;
   }
 `;
 const SlotMeta = styled.div`
   grid-column: 1/-1;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  display: grid;
+  gap: 0.65rem;
   color: #5c685f;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   @media (min-width: 580px) {
     grid-column: 2/4;
   }
+`;
+const MetaTop = styled.div`
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.6rem;
+  flex-wrap:wrap;
+`;
+const ActivityChip = styled.span`
+  padding:.5rem .7rem;
+  border-radius:999px;
+  background:${({ $claimed }) => ($claimed ? "#dfff72" : "#f0eee8")};
+  color:#173f35;
+  font-weight:800;
+`;
+const Capacity = styled.strong`
+  color:#173f35;
+  font-size:.82rem;
+`;
+const CapacityBar = styled.div`
+  height:7px;
+  overflow:hidden;
+  border-radius:999px;
+  background:#e5e6df;
+  span{display:block;height:100%;border-radius:inherit;background:#cf7046;transition:width .3s;}
 `;
 const CalendarGrid = styled.div`
   display: grid;
@@ -421,33 +489,39 @@ export default function VoucherAdmin() {
             {daySlots.map((slot) => {
               const use = occupied[`${slot.date}|${slot.time}`];
               return (
-                <Slot key={slot.index}>
-                  <Input
+                <Slot key={slot.index} $claimed={!!use}>
+                  <TimeInput
                     type="time"
                     value={slot.time}
                     onChange={(e) =>
                       update(slot.index, { time: e.target.value })
                     }
                   />
-                  <label>
+                  <Switch $on={slot.enabled}>
                     <input
                       type="checkbox"
                       checked={slot.enabled}
                       onChange={(e) =>
                         update(slot.index, { enabled: e.target.checked })
                       }
-                    />{" "}
+                    />
+                    <i aria-hidden="true" />
                     {slot.enabled ? "Abierto" : "Cerrado"}
-                  </label>
+                  </Switch>
                   <DeleteButton type="button" aria-label="Eliminar horario" onClick={() => remove(slot.index)}>
                     <Trash2 size={16} />
                   </DeleteButton>
                   <SlotMeta>
-                    <span>
-                      {activities.find(([slug]) => slug === use?.slug)?.[1] ||
-                        "Disponible para todas las actividades"}
-                    </span>
-                    <b>{9 - (use?.personas || 0)} plazas libres</b>
+                    <MetaTop>
+                      <ActivityChip $claimed={!!use}>
+                        {activities.find(([slug]) => slug === use?.slug)?.[1] ||
+                          "Todas las actividades"}
+                      </ActivityChip>
+                      <Capacity>{9 - (use?.personas || 0)} plazas libres</Capacity>
+                    </MetaTop>
+                    <CapacityBar aria-label={`${use?.personas || 0} de 9 plazas ocupadas`}>
+                      <span style={{ width: `${((use?.personas || 0) / 9) * 100}%` }} />
+                    </CapacityBar>
                   </SlotMeta>
                 </Slot>
               );
