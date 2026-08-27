@@ -554,7 +554,7 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async
 
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Email");
   if (req.method === "OPTIONS") return res.status(204).end();
   return next();
@@ -566,7 +566,18 @@ app.get("/api/health", async (_req, res) => {
   try {
     const mongoDb = getMongoDb();
     if (mongoDb) await (await mongoDb).command({ ping: 1 });
-    res.json({ ok: true, apiBaseUrl: API_BASE_URL, storage: mongoDb ? "mongodb" : "local-json" });
+    res.json({
+      ok: true,
+      apiBaseUrl: API_BASE_URL,
+      storage: mongoDb ? "mongodb" : "local-json",
+      services: {
+        stripe: !!stripe,
+        stripeWebhook: !!process.env.STRIPE_WEBHOOK_SECRET,
+        email: mailerConfigured,
+        admin: !!process.env.VOUCHER_ADMIN_PASSWORD,
+        voucherSync: !!process.env.VOUCHER_SYNC_SECRET,
+      },
+    });
   } catch (err) {
     res.status(503).json({ ok: false, storage: "mongodb-error", error: err.message });
   }
