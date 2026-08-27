@@ -1,17 +1,18 @@
 import { useState } from "react";
 import styled from "styled-components";
 import { ArrowUpRight, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import card1 from "./images/card1.jpeg";
 import card2 from "./images/card2.png";
 import card3 from "./images/card3.png";
 import card4 from "./images/card4.png";
 
-const gifts = [
-  { id: "dos-sesiones", name: "Crea tu cerámica y decórala", desc: "Una experiencia de 2 clases en turno abierto: en la primera crearás tu pieza y en la segunda la decorarás. Clases de hasta 10 personas y materiales incluidos.", price: "50 €", image: card2 },
-  { id: "pinta", name: "Pinta tu cerámica", desc: "Un momento para desconectar, crear y disfrutar en una clase guiada. Materiales y coffee corner incluidos.", price: "37 €", image: card1 },
-  { id: "vino", name: "Cerámica + vino y picoteo", desc: "Un plan para compartir, crear y brindar. Una experiencia cuidada para sorprender a alguien especial.", price: "47 €", image: card4 },
-  { id: "clases", name: "Pack de 4 clases", desc: "Cuatro clases guiadas para iniciarse en el mundo de la cerámica, la arcilla y la creatividad.", price: "95 €", image: card2 },
-  { id: "privado", name: "Taller privado", desc: "El estudio en exclusiva para un grupo de hasta diez personas. Un regalo pensado para celebrar.", price: "370 €", image: card3 },
+const giftData = [
+  { id: "pinta", price: "37 €", image: card1 },
+  { id: "dos-sesiones", price: "67 €", image: card2 },
+  { id: "vino", price: "47 €", image: card4 },
+  { id: "clases", price: "95 €", image: card2 },
+  { id: "privado", price: "370 €", image: card3 },
 ];
 const Page = styled.main`padding:8rem 1rem 6rem;background:#f3ecdf;color:#173f35;@media(min-width:760px){padding:11rem 4vw 9rem;}`;
 const Inner = styled.div`width:min(100%,1440px);margin:auto;`;
@@ -31,8 +32,10 @@ const Field = styled.label`display:grid;gap:.45rem;margin-top:1rem;color:#173f35
 const Submit = styled.button`margin-top:1.5rem;padding:1rem 1.25rem;border:0;background:#173f35;color:#fff;cursor:pointer;font:700 .75rem Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;&:disabled{opacity:.55;}`;
 
 export default function Voucher() {
+  const { t, i18n } = useTranslation();
+  const gifts = giftData.map((gift) => ({ ...gift, name: t(`voucher.gifts.${gift.id}.name`), desc: t(`voucher.gifts.${gift.id}.desc`) }));
   const [selected, setSelected] = useState(null);
-  const [form, setForm] = useState({ recipientName:"", giverName:"", email:"", message:"", language:"es" });
+  const [form, setForm] = useState({ recipientName:"", giverName:"", email:"", message:"", language:i18n.language?.startsWith("ca") ? "ca" : "es" });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value });
@@ -41,9 +44,9 @@ export default function Voucher() {
     try {
       const response = await fetch("/api/voucher-checkout", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ voucherId:selected.id, ...form }) });
       const data = await response.json();
-      if (!response.ok || !data.url) throw new Error(data.error || "No se pudo abrir el pago.");
+      if (!response.ok || !data.url) throw new Error(data.error || t("voucher.paymentError"));
       window.location.assign(data.url);
     } catch (err) { setError(err.message); setSending(false); }
   };
-  return <Page><Inner><Label>Gift edition · 2026</Label><Title>Regala tiempo para crear.</Title><Lead>Un regalo que no se guarda: se vive. Elige una experiencia y recibe tu voucher personalizado por email tras confirmar el pago.</Lead>{gifts.map((gift,i)=><Gift key={gift.id}><Image src={gift.image} alt={gift.name} loading="lazy"/><div><Label>0{i+1} — Experience gift</Label><Name>{gift.name}</Name><Desc>{gift.desc}</Desc></div><div><Price>{gift.price}</Price><Buy onClick={()=>setSelected(gift)}>Personalizar voucher <ArrowUpRight aria-hidden="true" size={16}/></Buy></div></Gift>)}</Inner>{selected && <Overlay role="dialog" aria-modal="true" aria-label="Personalizar voucher"><Modal onSubmit={submit}><Close type="button" aria-label="Cerrar" onClick={()=>setSelected(null)}><X/></Close><Label>Voucher regalo</Label><Name>{selected.name}</Name><Desc>Completa estos datos y, al confirmar el pago, enviaremos el PDF listo para regalar.</Desc><Field>Idioma del voucher<select name="language" value={form.language} onChange={update}><option value="es">Castellano</option><option value="ca">Català</option></select></Field><Field>Nombre de quien lo recibe<input required name="recipientName" value={form.recipientName} onChange={update}/></Field><Field>Tu nombre<input required name="giverName" value={form.giverName} onChange={update}/></Field><Field>Email para recibir el PDF<input required type="email" name="email" value={form.email} onChange={update}/></Field><Field>Dedicatoria (opcional)<textarea name="message" maxLength="400" value={form.message} onChange={update}/></Field>{error && <p role="alert">{error}</p>}<Submit disabled={sending}>{sending ? "Abriendo pago…" : "Continuar al pago"}</Submit></Modal></Overlay>}</Page>;
+  return <Page><Inner><Label>{t("voucher.eyebrow")}</Label><Title>{t("voucher.title")}</Title><Lead>{t("voucher.lead")}</Lead>{gifts.map((gift,i)=><Gift key={gift.id}><Image src={gift.image} alt={gift.name} loading="lazy"/><div><Label>0{i+1} — {t("voucher.giftLabel")}</Label><Name>{gift.name}</Name><Desc>{gift.desc}</Desc></div><div><Price>{gift.price}</Price><Buy onClick={()=>setSelected(gift)}>{t("voucher.personalize")} <ArrowUpRight aria-hidden="true" size={16}/></Buy></div></Gift>)}</Inner>{selected && <Overlay role="dialog" aria-modal="true" aria-label={t("voucher.personalize")}><Modal onSubmit={submit}><Close type="button" aria-label={t("home.close")} onClick={()=>setSelected(null)}><X/></Close><Label>{t("voucher.modalLabel")}</Label><Name>{selected.name}</Name><Desc>{t("voucher.modalText")}</Desc><Field>{t("voucher.language")}<select name="language" value={form.language} onChange={update}><option value="es">Castellano</option><option value="ca">Català</option></select></Field><Field>{t("voucher.recipientName")}<input required name="recipientName" value={form.recipientName} onChange={update}/></Field><Field>{t("voucher.giverName")}<input required name="giverName" value={form.giverName} onChange={update}/></Field><Field>{t("voucher.email")}<input required type="email" name="email" value={form.email} onChange={update}/></Field><Field>{t("voucher.message")}<textarea name="message" maxLength="400" value={form.message} onChange={update}/></Field>{error && <p role="alert">{error}</p>}<Submit disabled={sending}>{sending ? t("voucher.openingPayment") : t("voucher.continuePayment")}</Submit></Modal></Overlay>}</Page>;
 }

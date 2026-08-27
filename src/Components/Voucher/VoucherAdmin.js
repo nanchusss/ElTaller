@@ -15,9 +15,9 @@ import {
 const API = process.env.REACT_APP_API_BASE_URL || "http://localhost:4242";
 const activities = [
   ["pinta-tu-ceramica-granollers", "Pinta tu cerámica"],
+  ["crea-tu-ceramica-y-decorala", "Crea tu cerámica y decórala"],
   ["ceramica-y-vino-granollers", "Cerámica + vino"],
   ["taller-ceramica-clases-granollers", "Clases semanales"],
-  ["crea-tu-ceramica-y-decorala", "Crea y decora"],
 ];
 const Page = styled.main`
   min-height: 100vh;
