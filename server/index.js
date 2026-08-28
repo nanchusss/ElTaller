@@ -6,6 +6,7 @@ const path = require("path");
 const nodemailer = require("nodemailer");
 const Stripe = require("stripe");
 const { MongoClient } = require("mongodb");
+const { VOUCHERS, VOUCHER_TEMPLATES, VOUCHER_THEMES, clean, createVoucherPdf, addCalendarMonths } = require("../api/_voucher");
 
 const app = express();
 const PORT = process.env.PORT || 4242;
@@ -16,6 +17,35 @@ const PENDING_REMINDER_DELAY_HOURS = Number(process.env.PENDING_REMINDER_DELAY_H
 const PENDING_REMINDER_CHECK_INTERVAL_MS = Number(process.env.PENDING_REMINDER_CHECK_INTERVAL_MS || 30 * 60 * 1000);
 const BOOKING_HOLD_MINUTES = Number(process.env.BOOKING_HOLD_MINUTES || 30);
 const INDIVIDUAL_SLOT_CAPACITY = 9;
+const ADMIN_VOUCHER_IDS = ["pinta", "dos-sesiones", "vino", "clases"];
+
+const buildAdminVoucherProducts = (language = "es") => {
+  const isCatalan = language === "ca";
+  return ADMIN_VOUCHER_IDS
+    .map((id) => {
+      const voucher = VOUCHERS[id];
+      if (!voucher) return null;
+      return {
+        id,
+        name: isCatalan ? (voucher.nameCa || voucher.name) : voucher.name,
+        detail: isCatalan
+          ? (voucher.descriptionCa || voucher.description)
+          : voucher.description,
+        conditions: [
+          isCatalan
+            ? "Vàlid 6 mesos des de la data d'emissió."
+            : "Válido 6 meses desde la fecha de emisión.",
+          isCatalan
+            ? "Reserva prèvia subjecta a disponibilitat."
+            : "Reserva previa sujeta a disponibilidad.",
+          isCatalan
+            ? (voucher.specificConditionCa || "Correspon exclusivament a l'activitat indicada.")
+            : (voucher.specificCondition || "Corresponde exclusivamente a la actividad indicada."),
+        ],
+      };
+    })
+    .filter(Boolean);
+};
 
 const PAYMENT_LINKS_BY_SLUG = {
   "pinta-tu-ceramica-granollers": "https://buy.stripe.com/3cI7sK7glejZcEv59K0RG00",
@@ -199,10 +229,41 @@ const voucherActivitySlug = (voucherId) => ({
 
 const voucherSessionsRequired = (voucherId) => voucherId === "dos-sesiones" ? 2 : 1;
 
+const createVoucherCode = () => `ETA-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+
+const findUniqueVoucherCode = (items = []) => {
+  const existing = new Set(items.map((item) => item.code));
+  let attempts = 0;
+  let code = createVoucherCode();
+  while (existing.has(code) && attempts < 8) {
+    code = createVoucherCode();
+    attempts += 1;
+  }
+  if (existing.has(code)) {
+    code = `ETA-${Date.now().toString(36).toUpperCase().slice(-8)}`;
+  }
+  return code;
+};
+
+const getVoucherStatus = (voucher) => {
+  if (!voucher) return "unknown";
+  if (voucher.status === "redeemed") return "redeemed";
+  if (voucher.status === "cancelled") return "cancelled";
+  if (voucher.expiresAt && new Date(voucher.expiresAt).getTime() < Date.now()) return "expired";
+  return "available";
+};
+
 const isAdmin = (req) => {
   const configuredEmail = process.env.VOUCHER_ADMIN_EMAIL || "nanchusss@icloud.com";
   const configured = process.env.VOUCHER_ADMIN_PASSWORD;
-  return !!configured && !!configuredEmail && req.headers["x-admin-email"] === configuredEmail.toLowerCase() && req.headers.authorization === `Bearer ${configured}`;
+  const rawPassword = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  let decodedPassword = rawPassword;
+  try {
+    decodedPassword = decodeURIComponent(rawPassword);
+  } catch {
+    // Preserve compatibility with passwords sent by older clients.
+  }
+  return !!configured && !!configuredEmail && req.headers["x-admin-email"] === configuredEmail.toLowerCase() && (rawPassword === configured || decodedPassword === configured);
 };
 
 const isVoucherSync = (req) => {
@@ -682,6 +743,12 @@ app.get("/api/admin/voucher-schedule", async (req, res) => {
   return res.json({ slots: schedule.slots || [], occupied: getActiveSlots(bookings.items || []), capacity: INDIVIDUAL_SLOT_CAPACITY });
 });
 
+app.get("/api/admin/voucher-products", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  const language = String(req.query?.lang || "es").toLowerCase().startsWith("ca") ? "ca" : "es";
+  return res.json({ items: buildAdminVoucherProducts(language) });
+});
+
 app.put("/api/admin/voucher-schedule", async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
   const slots = Array.isArray(req.body?.slots) ? req.body.slots : [];
@@ -712,6 +779,140 @@ app.post("/api/admin/manual-booking", async (req, res) => {
       return res.status(500).json({ error: "No se pudo registrar la venta manual." });
     }
   });
+});
+
+app.get("/api/admin/vouchers", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  try {
+    const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
+    const items = (vouchers.items || [])
+      .slice()
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+      .map((item) => ({
+        code: item.code,
+        voucherId: item.voucherId,
+        recipientName: item.recipientName || "",
+        giverName: item.giverName || "",
+        signature: item.signature || "",
+        message: item.message || "",
+        email: item.email || "",
+        template: item.template || "lima",
+        theme: item.theme || "lima",
+        source: item.source || "checkout",
+        issuedAt: item.issuedAt || item.createdAt || null,
+        expiresAt: item.expiresAt || null,
+        createdAt: item.createdAt || null,
+        redeemedAt: item.redeemedAt || null,
+        status: getVoucherStatus(item),
+      }));
+    return res.json({ items });
+  } catch (err) {
+    console.error("[api] admin vouchers list error", err);
+    return res.status(500).json({ error: "No se pudo cargar vouchers." });
+  }
+});
+
+app.post("/api/admin/vouchers", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  try {
+    const body = req.body || {};
+    const voucherId = clean(body.voucherId, 30);
+    const recipientName = clean(body.recipientName, 120);
+    const giverName = clean(body.giverName, 120);
+    const signature = clean(body.signature, 120);
+    const message = clean(body.message, 400);
+    const email = clean(body.email, 254);
+    const language = body.language === "ca" ? "ca" : "es";
+    const template = Object.hasOwn(VOUCHER_TEMPLATES, body.template) ? body.template : "lima";
+    const theme = Object.hasOwn(VOUCHER_THEMES, body.theme) ? body.theme : "lima";
+
+    if (!ADMIN_VOUCHER_IDS.includes(voucherId) || !VOUCHERS[voucherId]) {
+      return res.status(400).json({ error: "Selecciona una actividad válida." });
+    }
+
+    const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
+    const issuedAt = new Date();
+    const expiresAt = addCalendarMonths(issuedAt, 6);
+    const code = findUniqueVoucherCode(vouchers.items || []);
+
+    const item = {
+      code,
+      voucherId,
+      recipientName,
+      giverName,
+      signature,
+      message,
+      email,
+      language,
+      template,
+      theme,
+      source: "admin",
+      createdAt: issuedAt.toISOString(),
+      issuedAt: issuedAt.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      status: "available",
+      stripeSessionId: "admin-manual",
+    };
+
+    vouchers.items = vouchers.items || [];
+    vouchers.items.push(item);
+    await writeJson(VOUCHERS_FILE, vouchers);
+
+    return res.json({
+      ok: true,
+      item: {
+        code: item.code,
+        voucherId: item.voucherId,
+        recipientName: item.recipientName,
+        giverName: item.giverName,
+        signature: item.signature,
+        message: item.message,
+        email: item.email,
+        template: item.template,
+        theme: item.theme,
+        source: item.source,
+        issuedAt: item.issuedAt,
+        expiresAt: item.expiresAt,
+        createdAt: item.createdAt,
+        status: "available",
+      },
+    });
+  } catch (err) {
+    console.error("[api] admin vouchers create error", err);
+    return res.status(500).json({ error: "No se pudo crear el voucher." });
+  }
+});
+
+app.get("/api/admin/vouchers/:code/pdf", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Contraseña incorrecta." });
+  try {
+    const code = String(req.params?.code || "").trim().toUpperCase();
+    const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
+    const voucherItem = (vouchers.items || []).find((item) => item.code === code);
+    if (!voucherItem) return res.status(404).json({ error: "Voucher no encontrado." });
+
+    const voucher = VOUCHERS[voucherItem.voucherId];
+    if (!voucher) return res.status(404).json({ error: "Plantilla de actividad no encontrada." });
+
+    const pdf = await createVoucherPdf({
+      voucher,
+      recipientName: voucherItem.recipientName || "",
+      giverName: voucherItem.giverName || voucherItem.signature || "",
+      message: voucherItem.message || "",
+      code: voucherItem.code,
+      language: voucherItem.language === "ca" ? "ca" : "es",
+      template: voucherItem.template || "lima",
+      theme: voucherItem.theme || "lima",
+      issuedAt: voucherItem.issuedAt ? new Date(voucherItem.issuedAt) : new Date(),
+    });
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename=\"voucher-el-taller-${voucherItem.code}.pdf\"`);
+    return res.send(pdf);
+  } catch (err) {
+    console.error("[api] admin voucher pdf error", err);
+    return res.status(500).json({ error: "No se pudo generar el PDF." });
+  }
 });
 
 app.put("/api/admin/manual-capacity", async (req, res) => {
