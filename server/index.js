@@ -57,6 +57,9 @@ const PRICE_IDS_BY_SLUG = {
   "taller-ceramica-clases-granollers": "price_1TNAyIC9ZvrasLvLOIuayD5u",
   "ceramica-y-vino-granollers": "price_1TNAyIC9ZvrasLvLiiit1hBL",
 };
+const MIN_PARTY_SIZE_BY_SLUG = {
+  "ceramica-y-vino-granollers": 4,
+};
 
 const DATA_DIR = path.join(__dirname, "data");
 const BOOKINGS_FILE = path.join(DATA_DIR, "bookings.json");
@@ -292,7 +295,8 @@ const storePendingBooking = async (reserva, paymentUrl) => withBookingLock(async
   const bookings = await readJson(BOOKINGS_FILE, { items: [] });
   const slotKey = getSlotKey(reserva);
   const personas = Number(reserva.personas);
-  if (!slotKey || !Number.isInteger(personas) || personas < 1 || personas > INDIVIDUAL_SLOT_CAPACITY) {
+  const minPersonas = MIN_PARTY_SIZE_BY_SLUG[reserva.slug] || 1;
+  if (!slotKey || !Number.isInteger(personas) || personas < minPersonas || personas > INDIVIDUAL_SLOT_CAPACITY) {
     const error = new Error("Invalid booking slot or party size");
     error.code = "INVALID_BOOKING";
     throw error;
@@ -676,11 +680,11 @@ app.get("/api/voucher-slots", async (_req, res) => {
 app.post("/api/vouchers/register", async (req, res) => {
   if (!isVoucherSync(req)) return res.status(401).json({ error: "Unauthorized" });
   try {
-    const { code, voucherId, recipientName, email, stripeSessionId, issuedAt, expiresAt } = req.body || {};
+    const { code, voucherId, recipientName, email, stripeSessionId, issuedAt, expiresAt, personas } = req.body || {};
     if (!code || !voucherId || !stripeSessionId) return res.status(400).json({ error: "Missing voucher data" });
     const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
     if (!vouchers.items.some((item) => item.code === code)) {
-      vouchers.items.push({ code, voucherId, recipientName: recipientName || "", email: email || "", stripeSessionId, createdAt: new Date().toISOString(), issuedAt: issuedAt || new Date().toISOString(), expiresAt: expiresAt || null, status: "available" });
+      vouchers.items.push({ code, voucherId, recipientName: recipientName || "", email: email || "", personas: Math.max(1, Number.parseInt(personas, 10) || 1), stripeSessionId, createdAt: new Date().toISOString(), issuedAt: issuedAt || new Date().toISOString(), expiresAt: expiresAt || null, status: "available" });
       await writeJson(VOUCHERS_FILE, vouchers);
     }
     return res.json({ ok: true });
@@ -697,7 +701,7 @@ app.post("/api/vouchers/lookup", async (req, res) => {
   if (!voucher) return res.status(404).json({ error: "Código de voucher no válido." });
   if (voucher.expiresAt && new Date(voucher.expiresAt).getTime() < Date.now()) return res.status(410).json({ error: "Este voucher ha vencido." });
   if (voucher.status !== "available") return res.status(409).json({ error: "Este voucher ya fue canjeado." });
-  return res.json({ code: voucher.code, voucherId: voucher.voucherId, recipientName: voucher.recipientName, sessionsRequired: voucherSessionsRequired(voucher.voucherId), activitySlug: voucherActivitySlug(voucher.voucherId) });
+  return res.json({ code: voucher.code, voucherId: voucher.voucherId, recipientName: voucher.recipientName, personas: Math.max(1, Number(voucher.personas) || 1), sessionsRequired: voucherSessionsRequired(voucher.voucherId), activitySlug: voucherActivitySlug(voucher.voucherId) });
 });
 
 app.post("/api/vouchers/redeem", async (req, res) => withBookingLock(async () => {
@@ -719,13 +723,14 @@ app.post("/api/vouchers/redeem", async (req, res) => withBookingLock(async () =>
     const bookings = await readJson(BOOKINGS_FILE, { items: [] });
     const active = getActiveSlots(bookings.items || []);
     const slug = voucherActivitySlug(voucher.voucherId);
+    const personas = Math.max(1, Number(voucher.personas) || 1);
     for (const slot of selections) {
       const occupied = active[`${slot.date}|${slot.time}`];
       if (occupied?.slug && occupied.slug !== slug) return res.status(409).json({ error: "Uno de los horarios pertenece ya a otra actividad." });
-      if ((occupied?.personas || 0) >= INDIVIDUAL_SLOT_CAPACITY) return res.status(409).json({ error: "Uno de los horarios ya está completo." });
+      if ((occupied?.personas || 0) + personas > INDIVIDUAL_SLOT_CAPACITY) return res.status(409).json({ error: `Uno de los horarios no tiene ${personas} plazas disponibles.` });
     }
     const now = new Date().toISOString();
-    selections.forEach((slot, index) => bookings.items.push({ id: uid(), createdAt: now, status: "voucher", reserva: { nombre: voucher.recipientName, email: voucher.email, personas: 1, fecha: slot.date, dateKey: slot.date, horario: slot.time, tipo: voucher.voucherId, slug, voucherCode: code, sessionNumber: index + 1 } }));
+    selections.forEach((slot, index) => bookings.items.push({ id: uid(), createdAt: now, status: "voucher", reserva: { nombre: voucher.recipientName, email: voucher.email, personas, fecha: slot.date, dateKey: slot.date, horario: slot.time, tipo: voucher.voucherId, slug, voucherCode: code, sessionNumber: index + 1 } }));
     voucher.status = "redeemed";
     voucher.redeemedAt = now;
     voucher.slots = selections;
@@ -763,7 +768,8 @@ app.post("/api/admin/manual-booking", async (req, res) => {
     try {
       const { date, time, slug, activityName, customerName, personas } = req.body || {};
       const quantity = Number.parseInt(personas, 10);
-      if (!date || !time || !slug || !Number.isInteger(quantity) || quantity < 1 || quantity > INDIVIDUAL_SLOT_CAPACITY) return res.status(400).json({ error: "Completa horario, actividad y cantidad." });
+      const minPersonas = MIN_PARTY_SIZE_BY_SLUG[slug] || 1;
+      if (!date || !time || !slug || !Number.isInteger(quantity) || quantity < minPersonas || quantity > INDIVIDUAL_SLOT_CAPACITY) return res.status(400).json({ error: `Completa horario, actividad y una cantidad entre ${minPersonas} y ${INDIVIDUAL_SLOT_CAPACITY}.` });
       const schedule = await readJson(VOUCHER_SCHEDULE_FILE, { slots: [] });
       if (!(schedule.slots || []).some((slot) => slot.date === date && slot.time === time && slot.enabled !== false)) return res.status(409).json({ error: "Ese horario no está abierto." });
       const bookings = await readJson(BOOKINGS_FILE, { items: [] });
@@ -796,6 +802,7 @@ app.get("/api/admin/vouchers", async (req, res) => {
         signature: item.signature || "",
         message: item.message || "",
         email: item.email || "",
+        personas: Math.max(1, Number(item.personas) || 1),
         template: item.template || "lima",
         theme: item.theme || "lima",
         source: item.source || "checkout",
@@ -822,12 +829,17 @@ app.post("/api/admin/vouchers", async (req, res) => {
     const signature = clean(body.signature, 120);
     const message = clean(body.message, 400);
     const email = clean(body.email, 254);
+    const personas = Number.parseInt(body.personas, 10);
     const language = body.language === "ca" ? "ca" : "es";
     const template = Object.hasOwn(VOUCHER_TEMPLATES, body.template) ? body.template : "lima";
     const theme = Object.hasOwn(VOUCHER_THEMES, body.theme) ? body.theme : "lima";
 
     if (!ADMIN_VOUCHER_IDS.includes(voucherId) || !VOUCHERS[voucherId]) {
       return res.status(400).json({ error: "Selecciona una actividad válida." });
+    }
+    const minPersonas = voucherActivitySlug(voucherId) === "ceramica-y-vino-granollers" ? 4 : 1;
+    if (!Number.isInteger(personas) || personas < minPersonas || personas > INDIVIDUAL_SLOT_CAPACITY) {
+      return res.status(400).json({ error: `Este voucher debe ser para entre ${minPersonas} y ${INDIVIDUAL_SLOT_CAPACITY} personas.` });
     }
 
     const vouchers = await readJson(VOUCHERS_FILE, { items: [] });
@@ -843,6 +855,7 @@ app.post("/api/admin/vouchers", async (req, res) => {
       signature,
       message,
       email,
+      personas,
       language,
       template,
       theme,
@@ -868,6 +881,7 @@ app.post("/api/admin/vouchers", async (req, res) => {
         signature: item.signature,
         message: item.message,
         email: item.email,
+        personas: item.personas,
         template: item.template,
         theme: item.theme,
         source: item.source,
@@ -899,6 +913,7 @@ app.get("/api/admin/vouchers/:code/pdf", async (req, res) => {
       recipientName: voucherItem.recipientName || "",
       giverName: voucherItem.giverName || voucherItem.signature || "",
       message: voucherItem.message || "",
+      personas: voucherItem.personas || 1,
       code: voucherItem.code,
       language: voucherItem.language === "ca" ? "ca" : "es",
       template: voucherItem.template || "lima",

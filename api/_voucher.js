@@ -51,7 +51,7 @@ const addCalendarMonths = (input, months) => {
 
 const formatVoucherDate = (date) => new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
 
-const createVoucherPdf = ({ voucher, recipientName, giverName, message, code, language = "es", issuedAt = new Date(), template = "lima", theme = "lima" }) => new Promise((resolve, reject) => {
+const createVoucherPdf = ({ voucher, recipientName, giverName, message, code, personas = 1, language = "es", issuedAt = new Date(), template = "lima", theme = "lima" }) => new Promise((resolve, reject) => {
   const isCatalan = language === "ca";
   const voucherName = isCatalan ? (voucher.nameCa || voucher.name) : voucher.name;
   const description = isCatalan ? (voucher.descriptionCa || voucher.description) : voucher.description;
@@ -122,6 +122,8 @@ const createVoucherPdf = ({ voucher, recipientName, giverName, message, code, la
   ] : [
     "Válido durante 6 meses desde la fecha de emisión.", "Es necesaria reserva previa y está sujeta a disponibilidad.", "El bono debe presentarse el día de la actividad.", "Corresponde exclusivamente a la actividad indicada.", "No es canjeable por dinero.", "Una vez superada la fecha de vencimiento, dejará de ser válido."
   ];
+  const partySize = Math.max(1, Number.parseInt(personas, 10) || 1);
+  baseConditions.unshift(isCatalan ? `Vàlid per a ${partySize} ${partySize === 1 ? "persona" : "persones"}.` : `Válido para ${partySize} ${partySize === 1 ? "persona" : "personas"}.`);
   const specific = isCatalan ? voucher.specificConditionCa : voucher.specificCondition;
   if (specific) baseConditions.splice(2, 0, specific);
   pdf.fillColor("#4f574d").font("Helvetica").fontSize(7.8).text(baseConditions.map((item) => `• ${item}`).join("\n"), 82, conditionsTop + 16, { width: 420, lineGap: 2 });
