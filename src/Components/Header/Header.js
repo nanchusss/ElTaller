@@ -7,29 +7,15 @@ import LanguageSwitcher from "../Botones/Botones";
 import logo from "../Home/Images/ELTALLERLOGO.png";
 
 const HeaderShell = styled.header`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  z-index: 1000;
-  height: 72px;
-  padding: 0 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(246, 239, 226, 0.3);
-  backdrop-filter: blur(15px) saturate(1.2);
-  -webkit-backdrop-filter: blur(15px) saturate(1.2);
+  position:fixed;top:0;left:0;right:0;width:100%;z-index:1000;
+  height:76px;padding:0 1rem;background:rgba(255,250,241,.98);
+  border-bottom:1px solid rgba(23,63,53,.12);box-shadow:0 3px 18px rgba(41,49,35,.045);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  @media(min-width:1100px){height:88px;padding:0 3vw;}
 
-  @media (min-width: 960px) { height: 82px; padding: 0 2rem; }
 `;
 
-const Nav = styled.nav`
-  width: min(100%, 1440px);
-  height: 100%;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+const Nav = styled.nav`width:min(100%,1440px);height:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;
 `;
 
 const Brand = styled(NavLink)`
@@ -38,38 +24,21 @@ const Brand = styled(NavLink)`
   display: block;
 `;
 
-const Logo = styled.img`
-  width: 102px;
-  height: 68px;
-  object-fit: contain;
-  @media (min-width: 960px) { width: 130px; height: 72px; }
+const Logo = styled.img`width:94px;height:70px;object-fit:contain;@media(min-width:1100px){width:112px;height:78px;}
 `;
 
-const DesktopLinks = styled.div`
-  display: none;
-  align-items: center;
-  gap: clamp(1rem, 2vw, 2rem);
-  @media (min-width: 960px) { display: flex; }
+const DesktopLinks = styled.div`display:none;align-items:center;gap:clamp(.15rem,.6vw,.75rem);@media(min-width:1100px){display:flex;}
 `;
 
 const Link = styled(NavLink)`
-  color: #173f35;
-  font-family: Arial, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color:#173f35;font-family:Arial,sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.01em;
+  text-transform:none;text-decoration:none;padding:.7rem .65rem;border-radius:100px;white-space:nowrap;
+  transition:background .15s ease;
+  &:hover,&[aria-current="page"]{background:#e8ebd9;color:#173f35;}
+  &[href="/experiencias-ceramica-granollers"]{background:#173f35;color:#fffaf1;padding:.75rem 1.1rem;}
+  &[href="/experiencias-ceramica-granollers"]:hover{background:#2d5b4b;}
+  &:focus-visible{outline:2px solid #173f35;outline-offset:3px;}
 
-  &::after {
-    content: "";
-    display: block;
-    width: 0;
-    height: 1px;
-    margin-top: 3px;
-    background: #cf7046;
-    transition: width 0.25s ease;
-  }
-  &:hover::after, &.active::after { width: 100%; }
 `;
 
 const Tools = styled.div`
@@ -90,7 +59,7 @@ const MenuButton = styled.button`
   background: transparent;
   color: #173f35;
   padding: 0;
-  @media (min-width: 960px) { display: none; }
+  @media (min-width: 1100px) { display: none; }
 
   span {
     position: absolute;
@@ -106,6 +75,9 @@ const MenuButton = styled.button`
   &:focus-visible {
     outline: none;
   }
+
+border-radius:12px;width:44px;height:44px;background:#e8ebd9;
+  &:focus-visible{outline:2px solid #173f35;outline-offset:3px;}
 `;
 
 const MobilePanel = styled.div`
@@ -183,6 +155,10 @@ const Header = () => {
     ["/contacto", t("header.contacto")],
   ];
 
+  const isSelected = to => to.includes("#")
+    ? pathname === "/" && hash === "#preguntas-frecuentes"
+    : to === "/" ? pathname === "/" && !hash : pathname === to;
+
   useEffect(() => setOpen(false), [pathname, hash]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -194,7 +170,7 @@ const Header = () => {
       <HeaderShell>
         <Nav aria-label="Navegación principal">
         <Brand to="/" aria-label="El Taller de Aguaymanto, inicio"><Logo src={logo} alt="El Taller" /></Brand>
-        <DesktopLinks>{links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</DesktopLinks>
+        <DesktopLinks>{links.map(([to, label]) => <Link key={to} to={to} aria-current={isSelected(to) ? "page" : false}>{label}</Link>)}</DesktopLinks>
         <Tools>
           <LanguageSwitcher />
           <MenuButton $open={open} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"}><span /><span /><span /></MenuButton>
@@ -202,7 +178,7 @@ const Header = () => {
         </Nav>
       </HeaderShell>
       <MobilePanel $open={open} aria-hidden={!open}>
-        {links.map(([to, label], index) => <MobileLink key={to} to={to} tabIndex={open ? 0 : -1}><span>{String(index + 1).padStart(2, "0")}.</span> {label}<MobileArrow aria-hidden="true" /></MobileLink>)}
+        {links.map(([to, label], index) => <MobileLink key={to} to={to} aria-current={isSelected(to) ? "page" : false} tabIndex={open ? 0 : -1}><span>{String(index + 1).padStart(2, "0")}.</span> {label}<MobileArrow aria-hidden="true" /></MobileLink>)}
         <AdminLink to="/admin/reservas" tabIndex={open ? 0 : -1}><span>Admin</span><MobileArrow aria-hidden="true" /></AdminLink>
         <MenuFoot>Vilanova del Vallès · Barcelona</MenuFoot>
       </MobilePanel>

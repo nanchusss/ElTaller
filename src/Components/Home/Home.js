@@ -1,3 +1,4 @@
+import HomeOfferings from "./HomeOfferings";
 import styled, { keyframes } from "styled-components";
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
@@ -945,6 +946,8 @@ const Home = () => {
       <LocationLine aria-hidden="true"><MovingLine>{[0, 1].map((group) => <span key={group}>{ribbonItems.map(([Icon, text], index) => <i key={`${group}-${text}-${index}`}><Icon />{text}</i>)}</span>)}</MovingLine></LocationLine>
 
       <Intro><Label style={{ color: "var(--clay)" }}>01 — {t("home.whatYouCanFind")}</Label><IntroText>{t("quienes.p1")} <em>{t("quienes.linea3")}</em></IntroText></Intro>
+
+      <HomeOfferings />
 
       <Paths>{paths.map((item, index) => <Path key={item.title}><PathImage><img src={item.image} alt="" loading="lazy" /><PathIndex>0{index + 1}</PathIndex></PathImage><PathCopy><Label style={{ color: "var(--clay)" }}>{item.label}</Label><PathTitle>{item.title}</PathTitle><PathText>{item.text}</PathText><TextLink to={item.link}>{item.cta}<LinkArrow aria-hidden="true" /></TextLink></PathCopy></Path>)}</Paths>
 

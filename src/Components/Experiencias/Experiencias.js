@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { NavLink } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import { FaCheckCircle, FaClock, FaUsers, FaStar } from "react-icons/fa";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Coffee } from "lucide-react";
 import pintura from "./Images/pintando2.jpeg";
 import vino from "./Images/ceramica.png";
 import vino1 from "./Images/vino.png";
@@ -29,6 +29,8 @@ const Wrapper = styled.section`
   }
 
 @media(min-width:1000px){padding:6.5rem 4vw 2rem;}
+
+@media(max-width:999px){padding:6rem 1rem 3rem;}
 `;
 
 const Container = styled.div`
@@ -42,6 +44,8 @@ const Hero = styled.div`
   animation: ${rise} 0.55s ease both;
 
 @media(min-width:1000px){display:grid;grid-template-columns:1.05fr 1fr;column-gap:3rem;row-gap:.65rem;margin-bottom:1.5rem;}
+
+@media(max-width:999px){margin-bottom:1.5rem;}
 `;
 
 const Eyebrow = styled.p`
@@ -69,6 +73,8 @@ const Title = styled.h1`
   text-wrap: balance;
 
 @media(min-width:1000px){grid-column:1;grid-row:2 / span 2;margin:0;max-width:22ch;font-size:clamp(2.5rem,3.8vw,3.5rem);line-height:1.02;letter-spacing:-.04em;}
+
+@media(max-width:999px){max-width:18ch;font-size:2.55rem;line-height:1.04;letter-spacing:-.04em;}
 `;
 
 const Subtitle = styled.p`
@@ -80,6 +86,8 @@ const Subtitle = styled.p`
   line-height: 1.6;
 
 @media(min-width:1000px){grid-column:2;grid-row:1 / span 2;margin:0;max-width:52ch;font-size:.95rem;line-height:1.5;}
+
+@media(max-width:999px){margin:1rem 0 0;max-width:35ch;font-size:1rem;line-height:1.5;}
 `;
 
 const Perks = styled.div`
@@ -91,6 +99,8 @@ const Perks = styled.div`
   max-width: 42rem;
 
 @media(min-width:1000px){grid-column:2;grid-row:3;margin:0;max-width:none;gap:.6rem;}
+
+@media(max-width:999px){margin:1rem 0 0;gap:.45rem;}
 `;
 
 const Perk = styled.span`
@@ -102,6 +112,8 @@ const Perk = styled.span`
   border-radius: 0;
   padding: 0 0 0 .6rem;
   font-family: Arial, sans-serif;
+
+@media(max-width:999px){font-size:.75rem;}
 `;
 
 const Grid = styled.div`
@@ -109,6 +121,8 @@ const Grid = styled.div`
   gap: 0;
 
 @media(min-width:1000px){grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;align-items:stretch;}
+
+@media(max-width:999px){gap:1.25rem;}
 `;
 
 const Card = styled.article`
@@ -137,6 +151,8 @@ const Card = styled.article`
   }
 
 @media(min-width:1000px){grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0;padding:1rem 0 0;}
+
+@media(max-width:999px){border:1px solid rgba(23,63,53,.12);background:#fffaf2;border-radius:22px;padding:0;box-shadow:0 6px 24px rgba(67,51,29,.055);grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;}
 `;
 
 const ImageWrap = styled.div`
@@ -151,12 +167,16 @@ const ImageWrap = styled.div`
   }
 
 @media(min-width:1000px){height:clamp(100px,17vh,170px);aspect-ratio:auto;}
+
+@media(max-width:999px){height:154px;aspect-ratio:auto;margin:10px 10px 0;border-radius:15px;}
 `;
 
 const CardImage = styled.img`
   width: 100%;
   height: 100%;
   object-fit: cover;
+
+@media(max-width:999px){object-position:center 45%;}
 `;
 
 const Glow = styled.div`
@@ -175,6 +195,8 @@ const CardBadge = styled.span`
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+
+@media(max-width:999px){top:.75rem;left:.75rem;border-radius:100px;background:#fff9ed;color:#173f35;border:1px solid rgba(23,63,53,.08);font:600 .75rem/1.3 Arial,sans-serif;letter-spacing:0;text-transform:none;padding:.45rem .7rem;box-shadow:0 2px 8px rgba(0,0,0,.06);}
 `;
 
 const CardBody = styled.div`
@@ -185,6 +207,8 @@ const CardBody = styled.div`
   @media (min-width: 920px) { padding: 0; }
 
 @media(min-width:1000px){padding:1rem 0 0;gap:.6rem;align-content:start;}
+
+@media(max-width:999px){padding:1.1rem;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;align-content:start;}
 `;
 
 const CardTitle = styled.h3`
@@ -195,6 +219,8 @@ const CardTitle = styled.h3`
   letter-spacing: -.05em;
 
 @media(min-width:1000px){font-size:clamp(1.7rem,2.1vw,2.15rem);line-height:1.05;letter-spacing:-.035em;min-height:2.1em;}
+
+@media(max-width:999px){grid-column:1 / -1;font-size:1.9rem;line-height:1.07;letter-spacing:-.035em;}
 `;
 
 const CardPitch = styled.p`
@@ -205,6 +231,8 @@ const CardPitch = styled.p`
   line-height: 1.65;
 
 @media(min-width:1000px){font-size:.875rem;line-height:1.45;}
+
+@media(max-width:999px){grid-column:1 / -1;font-size:1rem;line-height:1.5;color:#665d52;}
 `;
 
 const Meta = styled.div`
@@ -213,6 +241,8 @@ const Meta = styled.div`
   flex-wrap: wrap;
 
 @media(min-width:1000px){gap:.5rem;}
+
+@media(max-width:999px){grid-column:1 / -1;gap:.4rem;}
 `;
 
 const MetaItem = styled.span`
@@ -229,6 +259,8 @@ const MetaItem = styled.span`
   font-family: Arial, sans-serif;
 
 @media(min-width:1000px){font-size:.73rem;padding:.2rem 0;}
+
+@media(max-width:999px){border:0;border-radius:100px;background:#eeeede;color:#34574b;padding:.38rem .55rem;font-size:.75rem;line-height:1.2;}
 `;
 
 const BulletList = styled.ul`
@@ -239,6 +271,8 @@ const BulletList = styled.ul`
   gap: 0.48rem;
 
 @media(min-width:1000px){gap:.3rem;}
+
+@media(max-width:999px){grid-column:1 / -1;display:${props => props.$expanded ? "grid" : "none"};gap:.5rem;padding:.1rem 0 .4rem;}
 `;
 
 const Bullet = styled.li`
@@ -256,6 +290,8 @@ const Bullet = styled.li`
   }
 
 @media(min-width:1000px){font-size:.81rem;line-height:1.35;grid-template-columns:14px 1fr;gap:.4rem;}
+
+@media(max-width:999px){font-size:.9rem;line-height:1.45;}
 `;
 
 const PriceRow = styled.div`
@@ -268,6 +304,8 @@ const PriceRow = styled.div`
   gap: 0.8rem;
 
 @media(min-width:1000px){margin-top:auto;padding-top:.5rem;}
+
+@media(max-width:999px){grid-column:1;align-self:center;flex-direction:column;align-items:flex-start;justify-content:center;gap:.15rem;margin:0;padding:0;border:0;}
 `;
 
 const Price = styled.p`
@@ -275,11 +313,15 @@ const Price = styled.p`
   font-size: 1.45rem;
   font-weight: 800;
   margin: 0;
+
+@media(max-width:999px){font-size:1.8rem;line-height:1;}
 `;
 
 const PriceHint = styled.span`
   color: #7a6d61;
   font-size: 0.8rem;
+
+@media(max-width:999px){font:400 .75rem/1.3 Arial,sans-serif;}
 `;
 
 const CTAButton = styled(NavLink)`
@@ -309,6 +351,8 @@ const CTAButton = styled(NavLink)`
 border-radius:8px;
   padding:.75rem 1.2rem;
   font-size:.94rem;
+
+@media(max-width:999px){grid-column:2;align-self:center;justify-self:end;margin:0;background:#173f35;color:#fffaf2;border-radius:12px;padding:.9rem 1rem;min-height:48px;font-size:.94rem;&:hover{background:#2c5a4a;color:#fffaf2;}}
 `;
 
 const CTAArrow = styled(ArrowUpRight)`
@@ -340,6 +384,19 @@ const EventosLink = styled(NavLink)`
 @media(min-width:1000px){font-size:.9rem;}
 `;
 
+const MobileCopy = styled.span`display:none;@media(max-width:999px){display:inline;}`;
+const DesktopCopy = styled.span`@media(max-width:999px){display:none;}`;
+const DetailsButton = styled.button`
+  display:none;
+  @media(max-width:999px){
+    grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;
+    min-height:40px;padding:.45rem 0 .6rem;border:0;border-bottom:1px solid rgba(23,63,53,.12);
+    background:none;color:#34574b;font:600 .85rem/1.3 Arial,sans-serif;cursor:pointer;
+    svg{width:17px;height:17px;transform:${props => props.$expanded ? "rotate(180deg)" : "none"};}
+    &:focus-visible{outline:2px solid #173f35;outline-offset:3px;}
+  }
+`;
+
 const BASE_EXPERIENCES = [
   {
     id: "pinta",
@@ -358,6 +415,7 @@ const BASE_EXPERIENCES = [
     image: vino1,
     paymentLink: "https://buy.stripe.com/cNi8wO1W1cbRcEv8lW0RG04",
     slug: "ceramica-y-vino-granollers",
+    minPersonas: 4,
   },
 ];
 
@@ -518,6 +576,16 @@ const Experiencias = () => {
   const { i18n } = useTranslation();
   const lang = i18n.language?.startsWith("ca") ? "ca" : "es";
   const copy = copyByLang[lang];
+  const [expandedCard, setExpandedCard] = useState(null);
+  const mobileCopy = lang === "ca" ? {
+    pinta: { title: "Pinta la teva ceràmica", badge: "Una estona per a tu", pitch: "Tria una peça, posa-hi els teus colors i regala’t una estona de calma." },
+    clases: { title: "Classes de ceràmica", badge: "El teu ritual setmanal", pitch: "Aprèn al teu ritme, crea amb les mans i fes del taller el teu petit ritual." },
+    vino: { title: "Ceràmica i vi", badge: "Millor en companyia", pitch: "Una taula, vi i ceràmica. Un pla per riure, crear i brindar en bona companyia." },
+  } : {
+    pinta: { title: "Pinta tu cerámica", badge: "Un ratito para ti", pitch: "Elige una pieza, ponle tus colores y regálate un ratito de calma." },
+    clases: { title: "Clases de cerámica", badge: "Tu ritual semanal", pitch: "Aprende a tu ritmo, crea con tus manos y haz del taller tu pequeño ritual." },
+    vino: { title: "Cerámica y vino", badge: "Mejor en compañía", pitch: "Una mesa, vino y cerámica. Un plan para reír, crear y brindar en buena compañía." },
+  };
 
   const experiences = BASE_EXPERIENCES.map((item) => ({
     ...item,
@@ -528,6 +596,7 @@ const Experiencias = () => {
       descripcion: copy.experiences[item.id].reserva.descripcion,
       slug: item.slug,
       paymentLink: item.paymentLink,
+      minPersonas: item.minPersonas || 1,
     },
   }));
 
@@ -554,7 +623,7 @@ const Experiencias = () => {
               {copy.eyebrow}
             </Eyebrow>
             <Title>{copy.title}</Title>
-            <Subtitle>{copy.subtitle}</Subtitle>
+            <Subtitle><DesktopCopy>{copy.subtitle}</DesktopCopy><MobileCopy>{lang === "ca" ? "Tres maneres de crear, desconnectar i compartir. Quina et ve de gust?" : "Tres formas de crear, desconectar y compartir. ¿Cuál te apetece?"}</MobileCopy></Subtitle>
             <Perks>
               {copy.perks.map((perk) => (
                 <Perk key={perk}>{perk}</Perk>
@@ -568,23 +637,29 @@ const Experiencias = () => {
                 <ImageWrap>
                   <CardImage src={experience.image} alt={experience.title} loading="lazy" />
                   <Glow />
-                  <CardBadge>{experience.badge}</CardBadge>
+                  <CardBadge><DesktopCopy>{experience.badge}</DesktopCopy><MobileCopy>{mobileCopy[experience.id].badge}</MobileCopy></CardBadge>
                 </ImageWrap>
 
                 <CardBody>
-                  <CardTitle>{experience.title}</CardTitle>
-                  <CardPitch>{experience.pitch}</CardPitch>
+                  <CardTitle id={`experience-${experience.id}`}><DesktopCopy>{experience.title}</DesktopCopy><MobileCopy>{mobileCopy[experience.id].title}</MobileCopy></CardTitle>
+                  <CardPitch><DesktopCopy>{experience.pitch}</DesktopCopy><MobileCopy>{mobileCopy[experience.id].pitch}</MobileCopy></CardPitch>
 
                   <Meta>
                     {experience.meta.map((metaItem, idx) => (
                       <MetaItem key={`${experience.id}-meta-${idx}`}>
-                        {idx === 0 ? <FaClock /> : <FaUsers />}
+                        {idx === 2 ? <Coffee size={14} /> : idx === 0 && experience.id !== "vino" ? <FaClock /> : <FaUsers />}
                         {metaItem}
                       </MetaItem>
                     ))}
                   </Meta>
 
-                  <BulletList>
+                  <DetailsButton type="button" $expanded={expandedCard === experience.id}
+                    aria-expanded={expandedCard === experience.id} aria-controls={`includes-${experience.id}`}
+                    aria-describedby={`experience-${experience.id}`}
+                    onClick={() => setExpandedCard(expandedCard === experience.id ? null : experience.id)}>
+                    {lang === "ca" ? "Què inclou aquest pla" : "Qué incluye este plan"}<ChevronDown aria-hidden="true" />
+                  </DetailsButton>
+                  <BulletList id={`includes-${experience.id}`} $expanded={expandedCard === experience.id}>
                     {experience.bullets.map((item) => (
                       <Bullet key={item}>
                         <FaCheckCircle />
@@ -599,7 +674,7 @@ const Experiencias = () => {
                   </PriceRow>
 
                   <CTAButton to="/reservas" onClick={() => guardarExperiencia(experience.data)}>
-                    {copy.cta}
+                    <DesktopCopy>{copy.cta}</DesktopCopy><MobileCopy>{lang === "ca" ? "Veure dates" : "Ver fechas"}</MobileCopy>
                     <CTAArrow aria-hidden="true" />
                   </CTAButton>
                 </CardBody>

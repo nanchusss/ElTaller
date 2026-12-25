@@ -4,148 +4,67 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaCalendarAlt, FaClock } from "react-icons/fa";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowLeft, Coffee } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-const Section = styled.section`
-  min-height: 100svh;
-  background: #f3ecdf;
-  padding: 8rem 1rem 6rem;
-  text-align: left;
+import paintingPhoto from "../Experiencias/Images/pintando2.jpeg";
+import classesPhoto from "../Experiencias/Images/ceramica.png";
+import winePhoto from "../Experiencias/Images/vino.png";
 
-  @media (min-width: 768px) {
-    padding: 11rem 4vw 8rem;
-  }
-
-@media(min-width:900px){padding:6.5rem 4vw 1.5rem;}
+const BookingLayout = styled.div`
+  width:min(100%,1180px);margin:0 auto;display:grid;gap:1.5rem;
+  @media(min-width:900px){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,4vw,4rem);align-items:start;}
+`;
+const BookingIntro = styled.div`display:grid;gap:.85rem;align-content:start;@media(min-width:900px){padding-top:1rem;gap:1.2rem;}`;
+const BookingEyebrow = styled.p`color:#a55535;font:700 .72rem/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;`;
+const BookingPhoto = styled.img`display:none;@media(min-width:900px){display:block;width:100%;height:210px;object-fit:cover;border-radius:22px;}`;
+const BookingMeta = styled.p`display:flex;align-items:center;gap:.5rem;color:#355d4d;font:500 .9rem/1.4 Arial,sans-serif;`;
+const BookingSteps = styled.div`
+  display:flex;gap:.5rem;margin-bottom:1.35rem;font:600 .85rem/1.2 Arial,sans-serif;
+  span{padding:.65rem .85rem;border-radius:100px;background:#f0ede4;color:#746b60;}
+  span[aria-current="step"]{background:#e5ebd2;color:#234c3e;}
+`;
+const Legend = styled.p`
+  display:flex;align-items:center;gap:.5rem;margin-top:1rem;color:#667061;font:400 .8rem/1.4 Arial,sans-serif;
+  &::before{content:"";width:9px;height:9px;border-radius:50%;background:#c9db9e;}
+`;
+const ChangeDate = styled.button`
+  display:inline-flex;align-items:center;gap:.4rem;border:0;background:none;color:#355d4d;
+  font:600 .85rem/1.2 Arial,sans-serif;padding:0 0 .75rem;min-height:36px;cursor:pointer;
+  svg{width:16px;height:16px;}
+  &:focus-visible{outline:2px solid #173f35;outline-offset:3px;}
 `;
 
-const Title = styled.h1`
-  max-width: 12ch;
-  margin: 0 auto;
-  font-size: clamp(3rem, 8vw, 7rem);
-  color: #214a3f;
-  margin-bottom: 0.75rem;
-  font-weight: 450;
-  line-height: .88;
-  letter-spacing: -.055em;
-  text-wrap: balance;
-
-@media(min-width:900px){max-width:960px;font-size:clamp(2rem,3.2vw,2.8rem);line-height:1.05;letter-spacing:-.035em;margin-bottom:.5rem;}
+const Section = styled.section`min-height:100svh;background:#f3ecdf;padding:6.25rem 1rem 2rem;text-align:left;@media(min-width:900px){padding:7rem 4vw 2rem;}
 `;
 
-const SubText = styled.p`
-  max-width: 660px;
-  margin: 1.3rem auto 3rem;
-  color: #6d6762;
-  font-size: clamp(0.98rem, 3.8vw, 1.2rem);
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  font-family: Arial, sans-serif;
-
-  @media (min-width: 768px) {
-    padding: 1.35rem 1.4rem;
-  }
-
-@media(min-width:900px){max-width:800px;margin:.5rem auto 1.25rem;padding:0;font-size:1rem;line-height:1.45;}
-`;
-const Text = styled.p`
-  color: #2d5b4f;
-  font-size: 0.86rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 700;
-  padding: 0.2rem 0 0.7rem;
-
-  @media (max-width: 768px) {
-    font-size: 0.8rem;
-    padding: 0.2rem 0 0.65rem;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 0.77rem;
-    padding: 0.1rem 0 0.55rem;
-  }
+const Title = styled.h1`margin:0;max-width:18ch;font-size:clamp(2rem,4vw,3rem);color:#214a3f;font-weight:450;line-height:1.06;letter-spacing:-.04em;text-wrap:balance;
 `;
 
-const StepTitle = styled.h3`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: #224e43;
-  font-size: clamp(1.8rem, 6vw, 3rem);
-  margin-bottom: 0.25rem;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-
-@media(min-width:900px){font-size:1.65rem;}
+const SubText = styled.p`margin:0;color:#70665b;font:400 1rem/1.55 Arial,sans-serif;max-width:44ch;
+`;
+const Text = styled.p`color:#355d4d;font:700 .75rem/1.3 Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;margin:0 0 .65rem;padding:0;
 `;
 
-const StepHeader = styled.div`
-  margin-bottom: 1.5rem;
-
-@media(min-width:900px){margin-bottom:.75rem;}
+const StepTitle = styled.h3`display:flex;align-items:center;gap:.65rem;color:#224e43;font-size:1.85rem;font-weight:500;line-height:1.15;letter-spacing:-.025em;margin:0 0 .4rem;svg{width:24px;height:24px;}
 `;
 
-const StepHint = styled.p`
-  color: #6b6259;
-  font-size: 0.82rem;
-  margin: 0.12rem 0 0.55rem;
-  font-family: Arial, sans-serif;
+const StepHeader = styled.div`margin-bottom:1.25rem;
 `;
 
-const ActivityPill = styled.div`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 0.55rem 0.8rem;
-  border-radius: 0;
-  border: 0;
-  border-left: 2px solid #cf7046;
-  background: transparent;
-  color: #245147;
-  font-weight: 700;
-  font-size: 0.88rem;
-  letter-spacing: 0.02em;
-  max-width: 100%;
-  margin: 0 auto;
-
-@media(min-width:900px){padding:.35rem .7rem;font-size:.82rem;}
+const StepHint = styled.p`color:#776c60;font:400 .9rem/1.45 Arial,sans-serif;margin:0;
 `;
 
-const SummaryCard = styled.div`
-  background: #d9e7a8;
-  border: 0;
-  padding: 1.4rem;
-  border-radius: 0;
-  margin-bottom: 1.5rem;
-  box-shadow: none;
-
-@media(min-width:900px){padding:1rem;margin:0;border-radius:8px;}
+const ActivityPill = styled.div`display:none;
 `;
 
-const SummaryDate = styled.strong`
-  font-size: clamp(2.35rem, 12vw, 3.8rem);
-  color: #1f4b40;
-  display: block;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.65rem;
-
-@media(min-width:900px){font-size:2rem;margin-bottom:.75rem;}
+const SummaryCard = styled.div`background:#edf0df;border:0;padding:1rem;border-radius:16px;margin:0 0 1rem;display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1rem;align-items:center;
 `;
 
-const PriceLine = styled.p`
-  margin-top: 0.55rem;
-  color: #675f56;
-  font-size: 1rem;
-  letter-spacing: 0.01em;
+const SummaryDate = styled.strong`font-size:1.55rem;color:#234d3e;display:block;line-height:1.15;letter-spacing:-.02em;margin:0;
+`;
 
-@media(min-width:900px){font-size:.88rem;line-height:1.4;}
+const PriceLine = styled.p`color:#70665a;font:400 .8rem/1.4 Arial,sans-serif;margin:0;
 `;
 
 const PriceStrong = styled.span`
@@ -153,227 +72,48 @@ const PriceStrong = styled.span`
   font-weight: 800;
 `;
 
-const TimeNotice = styled.div`
-  background: transparent;
-  border-top: 1px solid rgba(45, 91, 79, 0.24);
-  border-bottom: 1px solid rgba(45, 91, 79, 0.24);
-  border-radius: 0;
-  padding: 0.82rem 0.95rem;
-  margin-bottom: 0.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  color: #1f4b40;
-  box-shadow: none;
-
-  svg {
-    font-size: 1.2rem;
-  }
-
-@media(min-width:900px){padding:.65rem 0;}
+const TimeNotice = styled.div`display:flex;align-items:center;justify-content:flex-end;gap:.4rem;color:#355d4d;padding:0;background:none;border:0;svg{width:16px;height:16px;}
 `;
 
-const TimeText = styled.span`
-  font-size: clamp(2rem, 10vw, 2.8rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1;
-
-@media(min-width:900px){font-size:1.6rem;}
+const TimeText = styled.span`font-size:1rem;font-weight:600;line-height:1.3;
 `;
 
-const CalendarContainer = styled.div`
-  max-width: 680px;
-  margin: 0.85rem auto 0;
-  background: #faf6ed;
-  padding: 1rem 0.92rem 1.1rem;
-  border-radius: 0;
-  border-top: 1px solid rgba(45, 91, 79, 0.2);
-  border-bottom: 1px solid rgba(45, 91, 79, 0.2);
-  box-shadow: none;
+const CalendarContainer = styled.div`width:100%;margin:0;background:#fffaf2;padding:1.25rem;border:1px solid rgba(54,79,56,.12);
+  border-radius:24px;box-shadow:0 10px 40px rgba(58,46,24,.045);
+  @media(min-width:900px){padding:1.5rem;}
 
-  @media (min-width: 768px) {
-    margin: 2rem auto;
-    padding: 2.2rem;
-    border-radius: 0;
-  }
-
-@media(min-width:900px){
-    max-width:${props => props.$details ? "960px" : "600px"};
-    margin:0 auto;padding:1.25rem 1.5rem;border-radius:12px;
-    display:${props => props.$details ? "grid" : "block"};
-    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
-    gap:.75rem 2rem;align-items:start;
-    > p:first-child{grid-column:1 / -1;margin:0;padding:0;}
-  }
 `;
 
-const CustomCalendarWrapper = styled.div`
-  display: flex;
-  justify-content: center;
+const CustomCalendarWrapper = styled.div`display:flex;justify-content:center;
+  .react-calendar{width:100%;max-width:none;padding:0;border:0;background:none;font-family:Arial,sans-serif;}
+  .react-calendar__navigation{height:44px;margin-bottom:.75rem;gap:4px;}
+  .react-calendar__navigation button{border-radius:12px;min-width:36px;background:none;color:#244c3e;font:600 1rem Arial,sans-serif;}
+  .react-calendar__navigation button svg{width:19px;height:19px;margin:auto;display:block;}
+  .react-calendar__navigation button:enabled:hover{background:#eeeadd;}
+  .react-calendar__month-view__weekdays{font:600 .75rem Arial,sans-serif;color:#887e70;margin-bottom:.65rem;}
+  .react-calendar__month-view__weekdays abbr{text-decoration:none;}
+  .react-calendar__month-view__days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+  .react-calendar__tile{height:44px;padding:.3rem;display:flex;align-items:center;justify-content:center;border-radius:12px;background:transparent;color:#a6a092;font:400 1rem Arial,sans-serif;}
+  .react-calendar__tile:disabled{background:transparent;color:#aaa495;}
+  .react-calendar__tile.available{background:#e4eccf;color:#254d3d;font-weight:700;}
+  .react-calendar__tile.available:enabled:hover{background:#cfdfae;color:#173f35;}
+  .react-calendar__tile--now{border:1px solid #c9c4b5;}
+  .react-calendar__tile--active{background:#234d3e!important;color:#fff!important;}
+  .react-calendar__tile:focus-visible{outline:2px solid #234d3e;outline-offset:1px;}
+  @media(min-width:900px){.react-calendar__tile{height:46px;}.react-calendar__month-view__days{gap:6px;}}
 
-  .react-calendar {
-    width: 100% !important;
-    max-width: 750px;
-    font-size: 0.9rem;
-    padding: 0.6rem;
-    border-radius: 0;
-    background: transparent;
-    border: none;
-
-    @media (min-width: 768px) {
-      font-size: 1rem;
-      padding: 1.5rem;
-      border-radius: 20px;
-    }
-  }
-
-  .react-calendar__navigation {
-    margin-bottom: 1.5rem;
-  }
-
-  .react-calendar__navigation button {
-    font-size: 1.2rem;
-    color: #3f6b5a;
-    background: none;
-
-    svg {
-      display: block;
-      width: 1.25rem;
-      height: 1.25rem;
-      margin: 0 auto;
-    }
-  }
-
-  .react-calendar__month-view__weekdays {
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    color: #999;
-    margin-bottom: 0.5rem;
-  }
-
-  .react-calendar__month-view__days {
-    display: grid !important;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-
-    @media (min-width: 768px) {
-      gap: 6px;
-    }
-  }
-
-  .react-calendar__tile {
-    aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.95rem;
-    border-radius: 0;
-    background: transparent;
-    color: #4a4a4a;
-    transition: all 0.2s ease;
-  }
-
-  .react-calendar__tile:enabled:hover {
-    color: #d67447;
-    transform: scale(1.05);
-  }
-
-  .react-calendar__tile--now {
-    border: 1px solid rgba(0, 0, 0, 0.12);
-  }
-
-  .react-calendar__tile.available {
-    background: rgba(214, 116, 71, 0.12);
-    color: #d67447;
-    font-weight: 600;
-  }
-
-  .react-calendar__tile.available:hover {
-    background: #d67447;
-    color: white;
-  }
-
-  .react-calendar__tile--active {
-    background: #3f6b5a !important;
-    color: white;
-    transform: scale(1.08);
-  }
-
-  .react-calendar__tile--active:hover {
-    background: #355a4b !important;
-  }
-
-@media(min-width:900px){
-    .react-calendar{max-width:520px;font-size:.9rem;padding:0;}
-    .react-calendar__navigation{height:36px;margin-bottom:.5rem;}
-    .react-calendar__navigation button{font-size:1rem;min-width:36px;}
-    .react-calendar__month-view__weekdays{margin-bottom:.3rem;}
-    .react-calendar__month-view__days{gap:4px;}
-    .react-calendar__tile{aspect-ratio:auto;height:clamp(34px,4.7vh,42px);padding:.35rem;font-size:.875rem;border-radius:6px;}
-  }
 `;
 
-const Button = styled.button`
-  background: #173f35;
-  color: #fff;
-  border: none;
-  padding: 0.98rem 1.3rem;
-  border-radius: 0;
-  font-weight: 800;
-  font-size: 1rem;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  margin-top: 0.45rem;
-  box-shadow: none;
-
-  &:hover {
-    background: #cf7046;
-  }
-
-  &:disabled {
-    opacity: 0.72;
-    filter: grayscale(0.2);
-    cursor: not-allowed;
-    box-shadow: 0 8px 16px rgba(36, 79, 67, 0.18);
-  }
-
-width:fit-content;max-width:100%;align-self:flex-start;border-radius:8px;
-  @media(min-width:900px){padding:.8rem 1.1rem;font-size:.95rem;}
+const Button = styled.button`display:inline-flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;min-height:48px;justify-self:start;align-self:start;margin:.2rem 0 0;padding:.85rem 1.25rem;border:0;border-radius:12px;background:#234d3e;color:#fffaf1;font:600 1rem/1.2 Arial,sans-serif;cursor:pointer;&:hover{background:#386652;}&:focus-visible{outline:2px solid #234d3e;outline-offset:3px;}&:disabled{opacity:.6;cursor:not-allowed;}
 `;
 
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 0.72rem;
-  max-width: 520px;
-  margin: 0.85rem auto 0.5rem;
+const Form = styled.form`display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;width:100%;max-width:none;margin:0;
+  select{appearance:none;min-height:46px;border:1px solid #d5d9c9;border-radius:12px;background-color:#fffdf8;color:#284f41;padding:.75rem 2rem .75rem .85rem!important;font:400 1rem Arial,sans-serif!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23284f41' stroke-width='1.8'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;}
+  @media(min-width:600px){grid-template-columns:repeat(2,minmax(0,1fr));input,p,button{grid-column:1 / -1;}}
 
-@media(min-width:900px){width:100%;margin:0;gap:.55rem;}
 `;
 
-const Input = styled.input`
-  padding: 0.96rem;
-  min-height: 52px;
-  border-radius: 0;
-  border: 0;
-  border-bottom: 1px solid rgba(45, 91, 79, 0.35);
-  background: transparent;
-  font-size: 1.02rem;
-  color: #3f5f56;
-
-  &::placeholder {
-    color: #8b837a;
-  }
-
-  &:focus {
-    outline: none;
-    border-color: #2f6658;
-    box-shadow: 0 0 0 3px rgba(45, 91, 79, 0.12);
-  }
-
-@media(min-width:900px){min-height:44px;padding:.7rem;font-size:1rem;}
+const Input = styled.input`padding:.75rem .85rem;min-height:46px;width:100%;border-radius:12px;border:1px solid #d5d9c9;background:#fffdf8;color:#234d3e;font:400 1rem Arial,sans-serif;&::placeholder{color:#8e8477;}&:focus{outline:2px solid #557c55;outline-offset:1px;}
 `;
 
 const FieldError = styled.p`
@@ -398,8 +138,10 @@ const Reservas = () => {
     location.state || (saved ? JSON.parse(saved) : null);
 
   const [tipoSeleccionado] = useState(experienciaInicial);
+  const minPersonas = tipoSeleccionado?.minPersonas || (tipoSeleccionado?.slug === "ceramica-y-vino-granollers" ? 4 : 1);
   const [step, setStep] = useState(1);
   const [fecha, setFecha] = useState(null);
+  const [calendarMonth, setCalendarMonth] = useState(null);
   const [horario, setHorario] = useState("");
   const [availability, setAvailability] = useState({ capacity: 9, slots: {} });
   const [scheduleSlots, setScheduleSlots] = useState([]);
@@ -408,7 +150,7 @@ const Reservas = () => {
     nombre: "",
     email: "",
     telefono: "",
-    personas: "1",
+    personas: String(experienciaInicial?.minPersonas || (experienciaInicial?.slug === "ceramica-y-vino-granollers" ? 4 : 1)),
   });
 
   const loadAvailability = async () => {
@@ -510,7 +252,7 @@ const Reservas = () => {
     if (!selectedDate) return [];
     const key = toDateKey(selectedDate);
     return scheduleSlots
-      .filter((slot) => slot.date === key && slot.enabled !== false && getSlotAvailability(selectedDate, slot.time).available)
+      .filter((slot) => slot.date === key && slot.enabled !== false && getSlotAvailability(selectedDate, slot.time).available && getSlotAvailability(selectedDate, slot.time).remaining >= minPersonas)
       .map((slot) => slot.time)
       .sort();
   };
@@ -548,6 +290,11 @@ const Reservas = () => {
 
     if (!tipoSeleccionado?.paymentLink) {
       alert(t("reservas.errorExperiencia"));
+      return;
+    }
+
+    if (Number(formData.personas) < minPersonas) {
+      setFormError(isCatalan ? `Aquesta activitat requereix un mínim de ${minPersonas} persones.` : `Esta actividad requiere un mínimo de ${minPersonas} personas.`);
       return;
     }
 
@@ -590,6 +337,12 @@ const Reservas = () => {
     }
   };
 
+  const firstOpenDay = [...new Set(scheduleSlots.map(slot => slot.date))].sort()
+    .map(key => new Date(`${key}T12:00:00`)).find(date => isAvailable(date));
+  const isCatalan = i18n.language?.startsWith("ca");
+  const photo = tipoSeleccionado?.slug === "ceramica-y-vino-granollers" ? winePhoto
+    : tipoSeleccionado?.slug === "taller-ceramica-clases-granollers" ? classesPhoto : paintingPhoto;
+
   if (!tipoSeleccionado) {
     return (
       <Section>
@@ -606,16 +359,19 @@ const Reservas = () => {
 
   return (
     <Section>
-      <Title>
-        {tipoSeleccionado?.tipo || tipoSeleccionado?.titulo}
-      </Title>
-
-      <SubText>
-        {tipoSeleccionado?.descripcion ||
-          t("reservas.eligeExperiencia")}
-      </SubText>
-
+      <BookingLayout>
+      <BookingIntro>
+        <BookingEyebrow>{isCatalan ? "Ens veiem a El Taller" : "Nos vemos en El Taller"}</BookingEyebrow>
+        <Title>{tipoSeleccionado?.tipo || tipoSeleccionado?.titulo}</Title>
+        <SubText>{tipoSeleccionado?.descripcion || t("reservas.eligeExperiencia")}</SubText>
+        <BookingPhoto src={photo} alt={tipoSeleccionado?.tipo || tipoSeleccionado?.titulo} />
+        <BookingMeta><Coffee size={18} aria-hidden="true" />{isCatalan ? "Materials i coffee corner inclosos" : "Materiales y coffee corner incluidos"}</BookingMeta>
+      </BookingIntro>
       <CalendarContainer $details={step === 2}>
+        <BookingSteps aria-label={isCatalan ? "Passos de la reserva" : "Pasos de la reserva"}>
+          <span aria-current={step === 1 ? "step" : undefined}>1 · {isCatalan ? "El dia" : "El día"}</span>
+          <span aria-current={step === 2 ? "step" : undefined}>2 · {isCatalan ? "Les teves dades" : "Tus datos"}</span>
+        </BookingSteps>
         {step === 1 && (
           <>
             <StepHeader>
@@ -630,6 +386,8 @@ const Reservas = () => {
             <CustomCalendarWrapper>
               <Calendar
                 locale={i18n.language?.startsWith("ca") ? "ca-ES" : "es-ES"}
+                activeStartDate={calendarMonth || (firstOpenDay ? new Date(firstOpenDay.getFullYear(), firstOpenDay.getMonth(), 1) : undefined)}
+                onActiveStartDateChange={({ activeStartDate }) => setCalendarMonth(activeStartDate)}
                 prevLabel={<ChevronLeft aria-label="Mes anterior" />}
                 nextLabel={<ChevronRight aria-label="Mes siguiente" />}
                 prev2Label={<ChevronsLeft aria-label="Año anterior" />}
@@ -646,15 +404,17 @@ const Reservas = () => {
                 }
               />
             </CustomCalendarWrapper>
+            <Legend>{isCatalan ? "Els dies verds tenen places disponibles" : "Los días verdes tienen plazas disponibles"}</Legend>
           </>
         )}
 
         {step === 2 && (
           <>
+            <ChangeDate type="button" onClick={() => setStep(1)}><ArrowLeft aria-hidden="true" />{isCatalan ? "Canviar el dia" : "Cambiar el día"}</ChangeDate>
             <Text>{t("reservas.unPaso")}</Text>
 
             <SummaryCard>
-              <SummaryDate>{fecha?.toLocaleDateString()}</SummaryDate>
+              <SummaryDate>{fecha?.toLocaleDateString(isCatalan ? "ca-ES" : "es-ES", { day: "numeric", month: "short", year: "numeric" })}</SummaryDate>
               <TimeNotice>
                 <FaClock />
                 <TimeText>{horario ? formatHorarioVisible(horario) : "Elige un horario"}</TimeText>
@@ -662,16 +422,16 @@ const Reservas = () => {
               <PriceLine>
                 {t("reservas.precioLabel")} <PriceStrong>{tipoSeleccionado.precio}</PriceStrong>
               </PriceLine>
-              <PriceLine>Máximo 9 personas por horario · una sola actividad</PriceLine>
+              <PriceLine>{minPersonas > 1 ? `Mínimo ${minPersonas} personas · máximo 9 por horario` : "Máximo 9 personas por horario · una sola actividad"}</PriceLine>
             </SummaryCard>
 
             <Form onSubmit={handleSubmit} noValidate>
-              <select required value={horario} onChange={(e)=>setHorario(e.target.value)} style={{padding:".96rem",fontSize:"1rem"}}>
+              <select aria-label={isCatalan ? "Horari" : "Horario"} required value={horario} onChange={(e)=>setHorario(e.target.value)} style={{padding:".96rem",fontSize:"1rem"}}>
                 <option value="">Seleccionar horario</option>
                 {getHorarios(fecha).map((time)=><option key={time} value={time}>{formatHorarioVisible(time)} · {getSlotAvailability(fecha,time).remaining} plazas</option>)}
               </select>
-              <select required value={formData.personas} onChange={(e)=>setFormData({...formData,personas:e.target.value})} style={{padding:".96rem",fontSize:"1rem"}}>
-                {Array.from({length:Math.max(1,horario?getSlotAvailability(fecha,horario).remaining:9)},(_,i)=>i+1).map((count)=><option key={count} value={count}>{count} {count===1?"persona":"personas"}</option>)}
+              <select aria-label={isCatalan ? "Persones" : "Personas"} required value={formData.personas} onChange={(e)=>setFormData({...formData,personas:e.target.value})} style={{padding:".96rem",fontSize:"1rem"}}>
+                {Array.from({length:Math.max(0,(horario?getSlotAvailability(fecha,horario).remaining:9)-minPersonas+1)},(_,i)=>i+minPersonas).map((count)=><option key={count} value={count}>{count} {count===1?"persona":"personas"}</option>)}
               </select>
               <Input
                 type="text"
@@ -731,6 +491,7 @@ const Reservas = () => {
           </>
         )}
       </CalendarContainer>
+      </BookingLayout>
     </Section>
   );
 };
