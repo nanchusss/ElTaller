@@ -6,6 +6,7 @@ const path = require("path");
 const nodemailer = require("nodemailer");
 const Stripe = require("stripe");
 const { MongoClient } = require("mongodb");
+const { assertOpenBookingSlot } = require("./booking-schedule");
 const { VOUCHERS, VOUCHER_TEMPLATES, VOUCHER_THEMES, clean, createVoucherPdf, addCalendarMonths } = require("../api/_voucher");
 
 const app = express();
@@ -301,6 +302,8 @@ const storePendingBooking = async (reserva, paymentUrl) => withBookingLock(async
     error.code = "INVALID_BOOKING";
     throw error;
   }
+  const schedule = await readJson(VOUCHER_SCHEDULE_FILE, { slots: [] });
+  assertOpenBookingSlot(reserva, schedule);
   const occupied = getActiveSlots(bookings.items || [])[slotKey];
   if (occupied?.slug && occupied.slug !== reserva.slug) {
     const error = new Error("Este horario ya está reservado para otra actividad.");
@@ -979,7 +982,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
     return res.json({ url: session.url });
   } catch (err) {
     console.error("[api] create-checkout-session error", err);
-    if (["INVALID_BOOKING", "SLOT_ACTIVITY_CONFLICT", "SLOT_CAPACITY_EXCEEDED"].includes(err.code)) {
+    if (["INVALID_BOOKING", "SLOT_NOT_AVAILABLE", "SLOT_ACTIVITY_CONFLICT", "SLOT_CAPACITY_EXCEEDED"].includes(err.code)) {
       return res.status(409).json({ error: err.message, code: err.code });
     }
     return res.status(500).json({ error: "Server error" });
