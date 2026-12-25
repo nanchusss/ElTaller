@@ -292,17 +292,60 @@
 }, 
 "v":{
   "title":"Un regalo original y creativo"
+},
+  "voucher": {
+  "eyebrow": "Edició regal · 2026",
+  "title": "Regala temps per crear.",
+  "lead": "Un regal que no es guarda: es viu. Tria una experiència i rep el teu voucher personalitzat per correu electrònic després de confirmar el pagament.",
+  "giftLabel": "Experiència regal",
+  "personalize": "Personalitzar voucher",
+  "modalLabel": "Voucher regal",
+  "modalText": "Completa aquestes dades i, quan es confirmi el pagament, enviarem el PDF llest per regalar.",
+  "language": "Idioma del voucher",
+  "recipientName": "Nom de qui el rep",
+  "giverName": "El teu nom",
+  "email": "Correu electrònic per rebre el PDF",
+  "message": "Dedicatòria (opcional)",
+  "openingPayment": "Obrint el pagament…",
+  "continuePayment": "Continuar al pagament",
+  "paymentError": "No s'ha pogut obrir el pagament.",
+  "gifts": {
+    "dos-sesiones": {
+      "name": "Crea la teva ceràmica i decora-la",
+      "desc": "Una experiència de 2 classes en torn obert: a la primera crearàs la teva peça i a la segona la decoraràs. Classes de fins a 9 persones i materials inclosos."
+    },
+    "pinta": {
+      "name": "Pinta la teva ceràmica",
+      "desc": "Un moment per desconnectar, crear i gaudir en una classe guiada. Materials i coffee corner inclosos."
+    },
+    "vino": {
+      "name": "Ceràmica + vi i pica-pica",
+      "desc": "Un pla per compartir, crear i brindar. Una experiència cuidada per sorprendre algú especial."
+    },
+    "clases": {
+      "name": "Pack de 4 classes",
+      "desc": "Quatre classes guiades per iniciar-se en el món de la ceràmica, l'argila i la creativitat."
+    },
+    "privado": {
+      "name": "Taller privat",
+      "desc": "L'estudi en exclusiva per a un grup de fins a deu persones. Un regal pensat per celebrar."
+    }
+  }
+},
+  "voucherRedeem": {
+  "confirmedTitle": "Reserva confirmada.",
+  "confirmedText": "El teu voucher s'ha bescanviat i les teves places estan reservades.",
+  "title": "Reserva el teu voucher.",
+  "intro": "Introdueix el codi que apareix al PDF i tria entre els torns disponibles.",
+  "code": "Codi del voucher",
+  "validate": "Validar el codi",
+  "hello": "Hola {{name}}. Selecciona {{turns}}.",
+  "twoTurns": "dos torns diferents",
+  "oneTurn": "un torn",
+  "session": "Sessió {{number}}",
+  "chooseSlot": "Triar data i hora",
+  "places_one": "{{count}} plaça",
+  "places_other": "{{count}} places",
+  "confirm": "Confirmar la reserva"
 }
-
-
-
-
-
- 
-
-
-
-
-
-
 }

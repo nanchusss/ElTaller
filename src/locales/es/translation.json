@@ -288,14 +288,60 @@
   "p2": "Somos un taller de cerámica ubicado en Vilanova del Vallés, a ocho minutos de Granollers, donde puedes venir a pintar, crear y compartir momentos especiales.",
   "p3": "El proyecto nace de una historia familiar vinculada al arte, una tradición que une tres generaciones.",
   "p4": "Organizamos talleres, cumpleaños infantiles y actividades de team building en un entorno creativo y acogedor."
+},
+  "voucher": {
+  "eyebrow": "Edición regalo · 2026",
+  "title": "Regala tiempo para crear.",
+  "lead": "Un regalo que no se guarda: se vive. Elige una experiencia y recibe tu voucher personalizado por email tras confirmar el pago.",
+  "giftLabel": "Experiencia regalo",
+  "personalize": "Personalizar voucher",
+  "modalLabel": "Voucher regalo",
+  "modalText": "Completa estos datos y, al confirmar el pago, enviaremos el PDF listo para regalar.",
+  "language": "Idioma del voucher",
+  "recipientName": "Nombre de quien lo recibe",
+  "giverName": "Tu nombre",
+  "email": "Email para recibir el PDF",
+  "message": "Dedicatoria (opcional)",
+  "openingPayment": "Abriendo pago…",
+  "continuePayment": "Continuar al pago",
+  "paymentError": "No se pudo abrir el pago.",
+  "gifts": {
+    "dos-sesiones": {
+      "name": "Crea tu cerámica y decórala",
+      "desc": "Una experiencia de 2 clases en turno abierto: en la primera crearás tu pieza y en la segunda la decorarás. Clases de hasta 9 personas y materiales incluidos."
+    },
+    "pinta": {
+      "name": "Pinta tu cerámica",
+      "desc": "Un momento para desconectar, crear y disfrutar en una clase guiada. Materiales y coffee corner incluidos."
+    },
+    "vino": {
+      "name": "Cerámica + vino y picoteo",
+      "desc": "Un plan para compartir, crear y brindar. Una experiencia cuidada para sorprender a alguien especial."
+    },
+    "clases": {
+      "name": "Pack de 4 clases",
+      "desc": "Cuatro clases guiadas para iniciarse en el mundo de la cerámica, la arcilla y la creatividad."
+    },
+    "privado": {
+      "name": "Taller privado",
+      "desc": "El estudio en exclusiva para un grupo de hasta diez personas. Un regalo pensado para celebrar."
+    }
+  }
+},
+  "voucherRedeem": {
+  "confirmedTitle": "Reserva confirmada.",
+  "confirmedText": "Tu voucher quedó canjeado y tus plazas están reservadas.",
+  "title": "Reserva tu voucher.",
+  "intro": "Introduce el código que aparece en tu PDF y elige entre los turnos disponibles.",
+  "code": "Código del voucher",
+  "validate": "Validar código",
+  "hello": "Hola {{name}}. Selecciona {{turns}}.",
+  "twoTurns": "dos turnos diferentes",
+  "oneTurn": "un turno",
+  "session": "Sesión {{number}}",
+  "chooseSlot": "Elegir fecha y hora",
+  "places_one": "{{count}} plaza",
+  "places_other": "{{count}} plazas",
+  "confirm": "Confirmar reserva"
 }
-
-
-
-
-
-
-
-
-
 }
