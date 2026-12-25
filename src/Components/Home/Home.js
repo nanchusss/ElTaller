@@ -868,14 +868,14 @@ const Home = () => {
     ["Què inclou la reserva?", "És una classe guiada per nosaltres, expertes en ceràmica i pintura. Us acompanyem durant tot el procés perquè només hàgiu de venir a crear i gaudir. Inclou tots els materials i accés gratuït al coffee corner."],
     ["Quan podré recollir la meva peça?", "Després de pintar-la, nosaltres ens encarreguem del forn. T'avisarem quan estigui acabada i llesta per recollir."],
     ["Puc venir amb un grup?", "Sí. Organitzem experiències per a amigues, famílies, celebracions i equips en grups de fins a 10 persones."],
-    ["On és El Taller?", "Som a la urbanització Les Roquetes, a Vilanova del Vallès, aproximadament a vuit minuts de Granollers, en un entorn tranquil i envoltat de verd."],
+    ["On és El Taller?", "Som a la urbanització Les Roquetes, a Vilanova del Vallès, aproximadament a vuit minuts de Granollers, en un entorn tranquil i envoltat de verd. El taller és en un espai annex a casa nostra, independent de l’habitatge i dedicat a les activitats."],
   ] : [
     ["¿Necesito experiencia previa?", "No. Las sesiones están pensadas para que cualquier persona disfrute creando. Te acompañamos con técnicas sencillas y a tu ritmo."],
     ["¿Cuánto dura la experiencia?", "Aproximadamente entre una hora y media y dos horas, según la actividad y el ritmo de cada persona."],
     ["¿Qué incluye la reserva?", "Es una clase guiada por nosotras, expertas en cerámica y pintura. Os acompañamos durante todo el proceso para que solo tengáis que venir a crear y disfrutar. Incluye todos los materiales y acceso gratuito al coffee corner."],
     ["¿Cuándo podré recoger mi pieza?", "Después de pintarla, nosotras nos encargamos del horneado. Te avisaremos cuando esté terminada y lista para recoger."],
     ["¿Puedo venir con un grupo?", "Sí. Organizamos experiencias para amigas, familias, celebraciones y equipos en grupos de hasta 10 personas."],
-    ["¿Dónde está El Taller?", "Estamos en la Urbanización Les Roquetes, en Vilanova del Vallès, a unos ocho minutos de Granollers, en un entorno tranquilo y rodeado de verde."],
+    ["¿Dónde está El Taller?", "Estamos en la Urbanización Les Roquetes, en Vilanova del Vallès, a unos ocho minutos de Granollers, en un entorno tranquilo y rodeado de verde. El taller está en un espacio anexo a nuestro hogar, independiente de la vivienda y dedicado a las actividades."],
   ];
   const faqSchema = {
     "@context": "https://schema.org",
@@ -968,7 +968,7 @@ const Home = () => {
 
       <FaqSection id="preguntas-frecuentes"><FaqInner><div><Label style={{ color: "var(--clay)" }}>05 — Before you visit</Label><FaqTitle>{lang === "ca" ? "Abans de venir." : "Antes de venir."}</FaqTitle></div><Questions>{faqs.map(([question, answer], index) => <Question key={question}><QuestionTitle><span>0{index + 1}</span><span>{question}</span><Plus aria-hidden="true" size={20} strokeWidth={1.5} /></QuestionTitle><Answer>{answer}</Answer></Question>)}</Questions></FaqInner></FaqSection>
 
-      <Practical><PracticalImage src={space} alt="Interior de El Taller de Aguaymanto" loading="lazy" /><PracticalCopy><Label style={{ color: "#fff8ed" }}>06 — Visit the studio</Label><PracticalTitle>{t("home.process.calmStrong")}</PracticalTitle><Facts><Fact>Urbanización Les Roquetes · Vilanova del Vallès</Fact><Fact>Aproximadamente a 8 min de Granollers</Fact><Fact>Sesiones guiadas · Material incluido · Coffee corner</Fact></Facts><PrimaryLink to="/experiencias-ceramica-granollers">{t("home.ctaButton")}<LinkArrow aria-hidden="true" /></PrimaryLink></PracticalCopy></Practical>
+      <Practical><PracticalImage src={space} alt="Interior de El Taller de Aguaymanto" loading="lazy" /><PracticalCopy><Label style={{ color: "#fff8ed" }}>06 — Visit the studio</Label><PracticalTitle>{t("home.process.calmStrong")}</PracticalTitle><Facts><Fact>Urbanización Les Roquetes · Vilanova del Vallès</Fact><Fact>Aproximadamente a 8 min de Granollers</Fact><Fact>{lang === "ca" ? "Espai annex a casa nostra i independent de l’habitatge" : "Espacio anexo a nuestro hogar e independiente de la vivienda"}</Fact><Fact>Sesiones guiadas · Material incluido · Coffee corner</Fact></Facts><PrimaryLink to="/experiencias-ceramica-granollers">{t("home.ctaButton")}<LinkArrow aria-hidden="true" /></PrimaryLink></PracticalCopy></Practical>
       {lightbox && <Lightbox role="dialog" aria-modal="true" aria-label={lightbox.alt} onClick={() => setLightbox(null)}><LightboxClose type="button" aria-label={t("home.close")} onClick={() => setLightbox(null)}><X size={21} /></LightboxClose><LightboxMedia onClick={(event) => event.stopPropagation()}>{lightbox.type === "video" ? <video src={lightbox.src} aria-label={lightbox.alt} controls autoPlay playsInline /> : <img src={lightbox.src} alt={lightbox.alt} />}</LightboxMedia></Lightbox>}
     </Main>
   );

@@ -16,6 +16,8 @@ const Section = styled.section`
   @media (min-width: 768px) {
     padding: 11rem 4vw 8rem;
   }
+
+@media(min-width:900px){padding:6.5rem 4vw 1.5rem;}
 `;
 
 const Title = styled.h1`
@@ -28,6 +30,8 @@ const Title = styled.h1`
   line-height: .88;
   letter-spacing: -.055em;
   text-wrap: balance;
+
+@media(min-width:900px){max-width:960px;font-size:clamp(2rem,3.2vw,2.8rem);line-height:1.05;letter-spacing:-.035em;margin-bottom:.5rem;}
 `;
 
 const SubText = styled.p`
@@ -45,6 +49,8 @@ const SubText = styled.p`
   @media (min-width: 768px) {
     padding: 1.35rem 1.4rem;
   }
+
+@media(min-width:900px){max-width:800px;margin:.5rem auto 1.25rem;padding:0;font-size:1rem;line-height:1.45;}
 `;
 const Text = styled.p`
   color: #2d5b4f;
@@ -74,10 +80,14 @@ const StepTitle = styled.h3`
   margin-bottom: 0.25rem;
   line-height: 1.05;
   letter-spacing: -0.01em;
+
+@media(min-width:900px){font-size:1.65rem;}
 `;
 
 const StepHeader = styled.div`
   margin-bottom: 1.5rem;
+
+@media(min-width:900px){margin-bottom:.75rem;}
 `;
 
 const StepHint = styled.p`
@@ -103,6 +113,8 @@ const ActivityPill = styled.div`
   letter-spacing: 0.02em;
   max-width: 100%;
   margin: 0 auto;
+
+@media(min-width:900px){padding:.35rem .7rem;font-size:.82rem;}
 `;
 
 const SummaryCard = styled.div`
@@ -112,6 +124,8 @@ const SummaryCard = styled.div`
   border-radius: 0;
   margin-bottom: 1.5rem;
   box-shadow: none;
+
+@media(min-width:900px){padding:1rem;margin:0;border-radius:8px;}
 `;
 
 const SummaryDate = styled.strong`
@@ -121,6 +135,8 @@ const SummaryDate = styled.strong`
   line-height: 1;
   letter-spacing: -0.02em;
   margin-bottom: 0.65rem;
+
+@media(min-width:900px){font-size:2rem;margin-bottom:.75rem;}
 `;
 
 const PriceLine = styled.p`
@@ -128,6 +144,8 @@ const PriceLine = styled.p`
   color: #675f56;
   font-size: 1rem;
   letter-spacing: 0.01em;
+
+@media(min-width:900px){font-size:.88rem;line-height:1.4;}
 `;
 
 const PriceStrong = styled.span`
@@ -152,6 +170,8 @@ const TimeNotice = styled.div`
   svg {
     font-size: 1.2rem;
   }
+
+@media(min-width:900px){padding:.65rem 0;}
 `;
 
 const TimeText = styled.span`
@@ -159,6 +179,8 @@ const TimeText = styled.span`
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
+
+@media(min-width:900px){font-size:1.6rem;}
 `;
 
 const CalendarContainer = styled.div`
@@ -175,6 +197,15 @@ const CalendarContainer = styled.div`
     margin: 2rem auto;
     padding: 2.2rem;
     border-radius: 0;
+  }
+
+@media(min-width:900px){
+    max-width:${props => props.$details ? "960px" : "600px"};
+    margin:0 auto;padding:1.25rem 1.5rem;border-radius:12px;
+    display:${props => props.$details ? "grid" : "block"};
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:.75rem 2rem;align-items:start;
+    > p:first-child{grid-column:1 / -1;margin:0;padding:0;}
   }
 `;
 
@@ -273,6 +304,15 @@ const CustomCalendarWrapper = styled.div`
   .react-calendar__tile--active:hover {
     background: #355a4b !important;
   }
+
+@media(min-width:900px){
+    .react-calendar{max-width:520px;font-size:.9rem;padding:0;}
+    .react-calendar__navigation{height:36px;margin-bottom:.5rem;}
+    .react-calendar__navigation button{font-size:1rem;min-width:36px;}
+    .react-calendar__month-view__weekdays{margin-bottom:.3rem;}
+    .react-calendar__month-view__days{gap:4px;}
+    .react-calendar__tile{aspect-ratio:auto;height:clamp(34px,4.7vh,42px);padding:.35rem;font-size:.875rem;border-radius:6px;}
+  }
 `;
 
 const Button = styled.button`
@@ -298,6 +338,9 @@ const Button = styled.button`
     cursor: not-allowed;
     box-shadow: 0 8px 16px rgba(36, 79, 67, 0.18);
   }
+
+width:fit-content;max-width:100%;align-self:flex-start;border-radius:8px;
+  @media(min-width:900px){padding:.8rem 1.1rem;font-size:.95rem;}
 `;
 
 const Form = styled.form`
@@ -306,6 +349,8 @@ const Form = styled.form`
   gap: 0.72rem;
   max-width: 520px;
   margin: 0.85rem auto 0.5rem;
+
+@media(min-width:900px){width:100%;margin:0;gap:.55rem;}
 `;
 
 const Input = styled.input`
@@ -327,6 +372,8 @@ const Input = styled.input`
     border-color: #2f6658;
     box-shadow: 0 0 0 3px rgba(45, 91, 79, 0.12);
   }
+
+@media(min-width:900px){min-height:44px;padding:.7rem;font-size:1rem;}
 `;
 
 const FieldError = styled.p`
@@ -568,7 +615,7 @@ const Reservas = () => {
           t("reservas.eligeExperiencia")}
       </SubText>
 
-      <CalendarContainer>
+      <CalendarContainer $details={step === 2}>
         {step === 1 && (
           <>
             <StepHeader>

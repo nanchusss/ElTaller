@@ -27,6 +27,8 @@ const Wrapper = styled.section`
   @media (min-width: 900px) {
     padding: 10rem 4vw 8rem;
   }
+
+@media(min-width:1000px){padding:6.5rem 4vw 2rem;}
 `;
 
 const Container = styled.div`
@@ -38,6 +40,8 @@ const Hero = styled.div`
   text-align: left;
   margin-bottom: clamp(4rem, 9vw, 9rem);
   animation: ${rise} 0.55s ease both;
+
+@media(min-width:1000px){display:grid;grid-template-columns:1.05fr 1fr;column-gap:3rem;row-gap:.65rem;margin-bottom:1.5rem;}
 `;
 
 const Eyebrow = styled.p`
@@ -50,6 +54,8 @@ const Eyebrow = styled.p`
   letter-spacing: .16em;
   text-transform: uppercase;
   color: #6f6256;
+
+@media(min-width:1000px){grid-column:1;grid-row:1;margin:0;}
 `;
 
 const Title = styled.h1`
@@ -61,6 +67,8 @@ const Title = styled.h1`
   line-height: .82;
   letter-spacing: -.065em;
   text-wrap: balance;
+
+@media(min-width:1000px){grid-column:1;grid-row:2 / span 2;margin:0;max-width:22ch;font-size:clamp(2.5rem,3.8vw,3.5rem);line-height:1.02;letter-spacing:-.04em;}
 `;
 
 const Subtitle = styled.p`
@@ -70,6 +78,8 @@ const Subtitle = styled.p`
   font-family: Arial, sans-serif;
   font-size: clamp(1rem, 3.8vw, 1.25rem);
   line-height: 1.6;
+
+@media(min-width:1000px){grid-column:2;grid-row:1 / span 2;margin:0;max-width:52ch;font-size:.95rem;line-height:1.5;}
 `;
 
 const Perks = styled.div`
@@ -79,6 +89,8 @@ const Perks = styled.div`
   flex-wrap: wrap;
   justify-content: flex-start;
   max-width: 42rem;
+
+@media(min-width:1000px){grid-column:2;grid-row:3;margin:0;max-width:none;gap:.6rem;}
 `;
 
 const Perk = styled.span`
@@ -95,6 +107,8 @@ const Perk = styled.span`
 const Grid = styled.div`
   display: grid;
   gap: 0;
+
+@media(min-width:1000px){grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;align-items:stretch;}
 `;
 
 const Card = styled.article`
@@ -121,6 +135,8 @@ const Card = styled.article`
     gap: clamp(3rem, 7vw, 8rem);
     padding: 4rem 0;
   }
+
+@media(min-width:1000px){grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0;padding:1rem 0 0;}
 `;
 
 const ImageWrap = styled.div`
@@ -133,6 +149,8 @@ const ImageWrap = styled.div`
     height: min(60vw, 580px);
     aspect-ratio: auto;
   }
+
+@media(min-width:1000px){height:clamp(100px,17vh,170px);aspect-ratio:auto;}
 `;
 
 const CardImage = styled.img`
@@ -165,6 +183,8 @@ const CardBody = styled.div`
   gap: 0.85rem;
   align-content: center;
   @media (min-width: 920px) { padding: 0; }
+
+@media(min-width:1000px){padding:1rem 0 0;gap:.6rem;align-content:start;}
 `;
 
 const CardTitle = styled.h3`
@@ -173,6 +193,8 @@ const CardTitle = styled.h3`
   font-weight: 450;
   line-height: .9;
   letter-spacing: -.05em;
+
+@media(min-width:1000px){font-size:clamp(1.7rem,2.1vw,2.15rem);line-height:1.05;letter-spacing:-.035em;min-height:2.1em;}
 `;
 
 const CardPitch = styled.p`
@@ -181,12 +203,16 @@ const CardPitch = styled.p`
   font-family: Arial, sans-serif;
   font-size: 1rem;
   line-height: 1.65;
+
+@media(min-width:1000px){font-size:.875rem;line-height:1.45;}
 `;
 
 const Meta = styled.div`
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
+
+@media(min-width:1000px){gap:.5rem;}
 `;
 
 const MetaItem = styled.span`
@@ -201,6 +227,8 @@ const MetaItem = styled.span`
   padding: 0.3rem 0;
   background: transparent;
   font-family: Arial, sans-serif;
+
+@media(min-width:1000px){font-size:.73rem;padding:.2rem 0;}
 `;
 
 const BulletList = styled.ul`
@@ -209,6 +237,8 @@ const BulletList = styled.ul`
   list-style: none;
   display: grid;
   gap: 0.48rem;
+
+@media(min-width:1000px){gap:.3rem;}
 `;
 
 const Bullet = styled.li`
@@ -224,6 +254,8 @@ const Bullet = styled.li`
     margin-top: 0.15rem;
     color: #d67646;
   }
+
+@media(min-width:1000px){font-size:.81rem;line-height:1.35;grid-template-columns:14px 1fr;gap:.4rem;}
 `;
 
 const PriceRow = styled.div`
@@ -234,6 +266,8 @@ const PriceRow = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: 0.8rem;
+
+@media(min-width:1000px){margin-top:auto;padding-top:.5rem;}
 `;
 
 const Price = styled.p`
@@ -250,7 +284,9 @@ const PriceHint = styled.span`
 
 const CTAButton = styled(NavLink)`
   margin-top: 0.25rem;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -269,6 +305,10 @@ const CTAButton = styled(NavLink)`
     color: #173f35;
     background: #fff;
   }
+
+border-radius:8px;
+  padding:.75rem 1.2rem;
+  font-size:.94rem;
 `;
 
 const CTAArrow = styled(ArrowUpRight)`
@@ -280,6 +320,8 @@ const CTAArrow = styled(ArrowUpRight)`
 const FooterCta = styled.div`
   margin-top: 1.8rem;
   text-align: center;
+
+@media(min-width:1000px){margin-top:1.25rem;}
 `;
 
 const EventosLink = styled(NavLink)`
@@ -294,6 +336,8 @@ const EventosLink = styled(NavLink)`
     color: #d67646;
     border-bottom-color: #d67646;
   }
+
+@media(min-width:1000px){font-size:.9rem;}
 `;
 
 const BASE_EXPERIENCES = [
