@@ -9,7 +9,7 @@ import card4 from "./images/card4.png";
 
 const giftData = [
   { id: "pinta", price: "37 €", image: card1 },
-  { id: "dos-sesiones", price: "67 €", image: card2 },
+  { id: "dos-sesiones", price: "60 €", image: card2 },
   { id: "vino", price: "47 €", image: card4 },
   { id: "clases", price: "95 €", image: card2 },
   { id: "privado", price: "370 €", image: card3 },
@@ -28,7 +28,42 @@ const Price = styled.p`margin-bottom:.8rem;color:#173f35;font-size:1.45rem;`;
 const Overlay = styled.div`position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1rem;background:rgba(15,33,29,.62);`;
 const Modal = styled.form`position:relative;width:min(100%,570px);padding:2rem;background:#f3ecdf;color:#173f35;box-shadow:0 22px 70px rgba(0,0,0,.28);`;
 const Close = styled.button`position:absolute;right:1rem;top:1rem;border:0;background:none;color:#173f35;cursor:pointer;`;
-const Field = styled.label`display:grid;gap:.45rem;margin-top:1rem;color:#173f35;font:700 .73rem/1.2 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;input,textarea,select{width:100%;padding:.85rem;border:1px solid rgba(23,63,53,.32);background:#fffdf8;color:#173f35;font:400 1rem Arial,sans-serif;text-transform:none;letter-spacing:normal;}textarea{min-height:90px;resize:vertical;}`;
+const Field = styled.label`
+  display:grid;gap:.45rem;margin-top:1rem;color:#173f35;
+  font:700 .73rem/1.2 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  input,textarea,select{
+    width:100%;padding:.85rem;border:1px solid rgba(23,63,53,.32);
+    background:#fffdf8;color:#173f35;font:400 1rem Arial,sans-serif;
+    text-transform:none;letter-spacing:normal;
+  }
+  select{
+    -webkit-appearance:none;
+    appearance:none;
+    box-sizing:border-box;
+    min-height:52px;
+    padding:.9rem 3.25rem .9rem 1rem;
+    border:1px solid rgba(23,63,53,.24);
+    border-radius:12px;
+    background-color:#fffdf8;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23173f35' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 1rem center;
+    background-size:20px;
+    box-shadow:0 2px 6px rgba(23,63,53,.035);
+    line-height:1.4;
+    cursor:pointer;
+    transition:border-color .15s ease,box-shadow .15s ease;
+    &:hover{border-color:rgba(23,63,53,.5);}
+    &:focus-visible{
+      outline:2px solid #173f35;
+      outline-offset:3px;
+      border-color:#173f35;
+    }
+    @media(forced-colors:active){appearance:auto;background-image:none;}
+    @media(prefers-reduced-motion:reduce){transition:none;}
+  }
+  textarea{min-height:90px;resize:vertical;}
+`;
 const Submit = styled.button`margin-top:1.5rem;padding:1rem 1.25rem;border:0;background:#173f35;color:#fff;cursor:pointer;font:700 .75rem Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;&:disabled{opacity:.55;}`;
 
 export default function Voucher() {
