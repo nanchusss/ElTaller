@@ -4,7 +4,6 @@ import styled from "styled-components";
 import { useLocation, useNavigate } from "react-router-dom";
 import ilustracion from "./images/ilustracion.png";
 import { useTranslation } from "react-i18next";
-import emailjs from "@emailjs/browser"; // Importación de EmailJS
 
 // ...styled-components (sin cambios)
 
@@ -85,11 +84,13 @@ const Message = styled.p`
 `;
 
 const Contacto = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [estado, setEstado] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+  const [website, setWebsite] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -106,8 +107,9 @@ const Contacto = () => {
 
   const isFormValid = nombreValido(nombre) && emailValido(email) && mensajeValido(mensaje);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (enviando) return;
 
     if (!nombre.trim() || !email.trim() || !mensaje.trim()) {
       setEstado({
@@ -132,39 +134,26 @@ const Contacto = () => {
       return;
     }
 
-    const templateParams = {
-      nombre: nombre.trim(),
-      email: email.trim(),
-      mensaje: mensaje.trim(),
-    };
-
-    emailjs
-      .send(
-        "service_pgxu3ij", // tu Service ID
-        "template_4m5n9ur", // tu Template ID
-        templateParams,
-        "y6n4qGd0Vvdb2QmoH" // tu Public Key
-      )
-      .then(() => {
-        setEstado({
-          success: true,
-          msg: t("contacto.enviado"),
-        });
-        setNombre("");
-        setEmail("");
-        setMensaje("");
-
-        setTimeout(() => {
-          navigate("/gracias-contacto");
-        }, 1500);
-      })
-      .catch((error) => {
-        console.error("Error al enviar:", error);
-        setEstado({
-          success: false,
-          msg: t("contacto.errorEnvio"),
-        });
+    setEnviando(true);
+    setEstado(null);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre: nombre.trim(), email: email.trim(), mensaje: mensaje.trim(), website }),
       });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error("Contact delivery failed");
+      setEstado({ success: true, msg: t("contacto.enviado") });
+      setNombre("");
+      setEmail("");
+      setMensaje("");
+      setTimeout(() => navigate("/gracias-contacto"), 1500);
+    } catch (_error) {
+      setEstado({ success: false, msg: t("contacto.errorEnvio") });
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -174,16 +163,21 @@ const Contacto = () => {
       <SubText>{t("contacto.subtexto")}</SubText>
 
       <Form onSubmit={handleSubmit}>
+        <input name="website" value={website} onChange={(e) => setWebsite(e.target.value)}
+          autoComplete="off" tabIndex={-1} aria-hidden="true"
+          style={{ position: "absolute", left: "-10000px" }} />
         <Input
           type="text"
           placeholder={t("contacto.placeholderNombre")}
           value={nombre}
           required
           minLength={2}
+          maxLength={100}
           onChange={(e) => setNombre(e.target.value)}
         />
         <Input
           type="email"
+          maxLength={254}
           placeholder={t("contacto.placeholderEmail")}
           value={email}
           required
@@ -195,9 +189,10 @@ const Contacto = () => {
           value={mensaje}
           required
           minLength={10}
+          maxLength={5000}
           onChange={(e) => setMensaje(e.target.value)}
         />
-        <Button type="submit" disabled={!isFormValid}>{t("contacto.boton")}</Button>
+        <Button type="submit" disabled={!isFormValid || enviando}>{enviando ? (i18n.language?.startsWith("ca") ? "Enviant…" : "Enviando…") : t("contacto.boton")}</Button>
         {estado && <Message success={estado.success}>{estado.msg}</Message>}
       </Form>
     </Section>
