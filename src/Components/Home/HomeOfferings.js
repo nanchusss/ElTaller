@@ -43,7 +43,7 @@ export default function HomeOfferings() {
     localStorage.setItem("experienciaSeleccionada", JSON.stringify({tipo:plan.title,precio:`${plan.price} ${plan.unit}`,descripcion:plan.text,slug:plan.slug,paymentLink:plan.paymentLink,minPersonas:plan.minPersonas||1}));
   };
   return <Section aria-labelledby="home-offerings-title"><Inner>
-    <Heading><div><Kicker>{ca?"Això passa a El Taller":"Esto pasa en El Taller"}</Kicker><Title id="home-offerings-title">{ca?"Què et ve de gust crear?":"¿Qué te apetece crear?"}</Title></div><Intro>{ca?"Amb amigues, en parella o per a tu. Aquí hi ha un pla amb el teu nom.":"Con amigas, en pareja o para ti. Aquí hay un plan con tu nombre."}</Intro></Heading>
+    <Heading><div><Kicker>{ca?"Això passa a El Taller":"Esto pasa en El Taller"}</Kicker><Title id="home-offerings-title">{ca?"Què et ve de gust crear?":"¿Qué te apetece crear?"}</Title></div><Intro>{ca?"Una estona per desconnectar, crear amb les mans i gaudir al teu ritme.":"Un rato para desconectar, crear con las manos y disfrutar a tu ritmo."}</Intro></Heading>
     <Grid>{plans.map(plan=><Card key={plan.id} to={plan.to||"/reservas"} onClick={()=>choose(plan)}>
       <Photo><img src={plan.image} alt="" loading="lazy"/><Tag>{plan.tag}</Tag></Photo>
       <Body><Name>{plan.title}</Name><Text>{plan.text}</Text><Bottom><Price>{plan.price}<small>{plan.unit}</small></Price><Action>{plan.slug?(ca?"Veure dates":"Ver fechas"):(ca?"Més informació":"Más información")}<ArrowUpRight aria-hidden="true"/></Action></Bottom></Body>
