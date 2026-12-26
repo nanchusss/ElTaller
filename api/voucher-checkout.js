@@ -14,6 +14,10 @@ module.exports = async (req, res) => {
   const message = clean(body.message, 400);
   const language = body.language === "ca" ? "ca" : "es";
 
+  if (voucher?.available === false) {
+    return res.status(410).json({ error: language === "ca" ? "Aquest taller ja no està disponible." : "Este taller ya no está disponible." });
+  }
+
   if (!voucher || !recipientName || !giverName || !/^\S+@\S+\.\S+$/.test(email)) {
     return res.status(400).json({ error: "Completa los datos del voucher." });
   }

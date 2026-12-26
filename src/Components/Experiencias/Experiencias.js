@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { FaCheckCircle, FaClock, FaUsers, FaStar } from "react-icons/fa";
 import { ArrowUpRight, ChevronDown, Coffee } from "lucide-react";
 import pintura from "./Images/pintando2.jpeg";
-import vino from "./Images/ceramica.png";
 import vino1 from "./Images/vino.png";
 
 const rise = keyframes`
@@ -120,7 +119,7 @@ const Grid = styled.div`
   display: grid;
   gap: 0;
 
-@media(min-width:1000px){grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;align-items:stretch;}
+@media(min-width:1000px){grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;align-items:stretch;}
 
 @media(max-width:999px){gap:1.25rem;}
 `;
@@ -405,12 +404,6 @@ const BASE_EXPERIENCES = [
     slug: "pinta-tu-ceramica-granollers",
   },
   {
-    id: "clases",
-    image: vino,
-    paymentLink: "https://buy.stripe.com/28EbJ00RX0t933V31C0RG03",
-    slug: "taller-ceramica-clases-granollers",
-  },
-  {
     id: "vino",
     image: vino1,
     paymentLink: "https://buy.stripe.com/cNi8wO1W1cbRcEv8lW0RG04",
@@ -451,26 +444,6 @@ const copyByLang = {
           tipo: "Pinta tu cerámica",
           precio: "37€ por persona",
           descripcion: "Clase guiada donde os acompañamos en el proceso de decoración de una pieza cerámica.",
-        },
-      },
-      clases: {
-        badge: "Programa mensual",
-        title: "Clases de cerámica",
-        pitch:
-          "Para quienes desean evolucionar en técnica y desarrollar proyectos personales con acompañamiento experto.",
-        price: "95€",
-        priceHint: "al mes",
-        meta: ["2h/semana", "Continuidad", "Coffee Corner Gratis"],
-        bullets: [
-          "Aprendes técnica y desarrollas tus propias piezas.",
-          "No necesitas experiencia previa.",
-          "Horarios a convenir según plazas y ritmo del grupo.",
-          "Coffee corner incluido en cada clase.",
-        ],
-        reserva: {
-          tipo: "Clases de cerámica",
-          precio: "95€ / mes",
-          descripcion: "Clases regulares para aprender y desarrollar proyectos.",
         },
       },
       vino: {
@@ -528,26 +501,6 @@ const copyByLang = {
           descripcion: "Classe guiada on us acompanyem en el procés de decoració d'una peça ceràmica.",
         },
       },
-      clases: {
-        badge: "Programa mensual",
-        title: "Classes de ceràmica",
-        pitch:
-          "Per a qui vulgui evolucionar en tècnica i desenvolupar projectes personals amb acompanyament expert.",
-        price: "95€",
-        priceHint: "al mes",
-        meta: ["2h/setmana", "Continuïtat", "Coffee Corner Gratis"],
-        bullets: [
-          "Aprens tècnica i desenvolupes les teves pròpies peces.",
-          "No necessites experiència prèvia.",
-          "Horaris a convenir segons places i ritme del grup.",
-          "Coffee corner inclòs a cada classe.",
-        ],
-        reserva: {
-          tipo: "Classes de ceràmica",
-          precio: "95€ / mes",
-          descripcion: "Classes regulars per aprendre i desenvolupar projectes.",
-        },
-      },
       vino: {
         badge: "Ideal amigues",
         title: "Ceràmica + vi i pica-pica",
@@ -579,11 +532,9 @@ const Experiencias = () => {
   const [expandedCard, setExpandedCard] = useState(null);
   const mobileCopy = lang === "ca" ? {
     pinta: { title: "Pinta la teva ceràmica", badge: "Una estona per a tu", pitch: "Tria una peça, posa-hi els teus colors i regala’t una estona de calma." },
-    clases: { title: "Classes de ceràmica", badge: "El teu ritual setmanal", pitch: "Aprèn al teu ritme, crea amb les mans i fes del taller el teu petit ritual." },
     vino: { title: "Ceràmica i vi", badge: "Millor en companyia", pitch: "Una taula, vi i ceràmica. Un pla per riure, crear i brindar en bona companyia." },
   } : {
     pinta: { title: "Pinta tu cerámica", badge: "Un ratito para ti", pitch: "Elige una pieza, ponle tus colores y regálate un ratito de calma." },
-    clases: { title: "Clases de cerámica", badge: "Tu ritual semanal", pitch: "Aprende a tu ritmo, crea con tus manos y haz del taller tu pequeño ritual." },
     vino: { title: "Cerámica y vino", badge: "Mejor en compañía", pitch: "Una mesa, vino y cerámica. Un plan para reír, crear y brindar en buena compañía." },
   };
 
@@ -623,7 +574,7 @@ const Experiencias = () => {
               {copy.eyebrow}
             </Eyebrow>
             <Title>{copy.title}</Title>
-            <Subtitle><DesktopCopy>{copy.subtitle}</DesktopCopy><MobileCopy>{lang === "ca" ? "Tres maneres de crear, desconnectar i compartir. Quina et ve de gust?" : "Tres formas de crear, desconectar y compartir. ¿Cuál te apetece?"}</MobileCopy></Subtitle>
+            <Subtitle><DesktopCopy>{copy.subtitle}</DesktopCopy><MobileCopy>{lang === "ca" ? "Tria el teu moment per crear, desconnectar i compartir." : "Elige tu momento para crear, desconectar y compartir."}</MobileCopy></Subtitle>
             <Perks>
               {copy.perks.map((perk) => (
                 <Perk key={perk}>{perk}</Perk>

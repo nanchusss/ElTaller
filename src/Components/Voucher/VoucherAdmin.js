@@ -17,7 +17,6 @@ const activities = [
   ["pinta-tu-ceramica-granollers", "Pinta tu cerámica"],
   ["crea-tu-ceramica-y-decorala", "Crea tu cerámica y decórala"],
   ["ceramica-y-vino-granollers", "Cerámica + vino"],
-  ["taller-ceramica-clases-granollers", "Clases semanales"],
 ];
 const Page = styled.main`
   min-height: 100vh;

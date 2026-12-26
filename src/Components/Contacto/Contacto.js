@@ -155,7 +155,7 @@ const Contacto = () => {
         setMensaje("");
 
         setTimeout(() => {
-          navigate("/GraciasContacto");
+          navigate("/gracias-contacto");
         }, 1500);
       })
       .catch((error) => {

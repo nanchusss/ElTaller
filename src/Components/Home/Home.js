@@ -254,6 +254,9 @@ const Path = styled.article`
     padding: 5rem 0;
     &:nth-child(even) figure { order: 2; }
   }
+
+&:first-child{gap:0;padding:0;border:1px solid rgba(23,63,53,.1);border-radius:26px;overflow:hidden;background:#fffaf2;box-shadow:0 10px 35px rgba(67,51,29,.04);margin-bottom:2rem;}
+  @media(min-width:820px){&:first-child{grid-template-columns:44% 1fr;gap:0;}}
 `;
 
 const PathImage = styled.figure`
@@ -269,6 +272,10 @@ const PathImage = styled.figure`
     transition: transform .8s cubic-bezier(.2,.7,.2,1);
   }
   ${Path}:hover & img { transform: scale(1.025); }
+
+${Path}:first-child &{aspect-ratio:auto;height:260px;}
+  ${Path}:first-child & img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  @media(min-width:820px){${Path}:first-child &{height:auto;min-height:390px;align-self:stretch;}}
 `;
 
 const PathIndex = styled.span`
@@ -288,6 +295,9 @@ const PathIndex = styled.span`
 
 const PathCopy = styled.div`
   align-self: center;
+
+${Path}:first-child &{padding:1.6rem;}
+  @media(min-width:820px){${Path}:first-child &{padding:clamp(2rem,4vw,3.5rem);}}
 `;
 
 const PathTitle = styled.h2`
@@ -298,6 +308,8 @@ const PathTitle = styled.h2`
   line-height: .9;
   letter-spacing: -.055em;
   text-wrap: balance;
+
+${Path}:first-child &{font-size:clamp(2rem,4vw,3.3rem);max-width:18ch;line-height:1.05;letter-spacing:-.04em;}
 `;
 
 const PathText = styled.p`
@@ -307,6 +319,8 @@ const PathText = styled.p`
   font-family: Arial, sans-serif;
   font-size: clamp(.98rem, 1.6vw, 1.16rem);
   line-height: 1.7;
+
+${Path}:first-child &{font-size:1rem;line-height:1.6;margin-top:1rem;max-width:42ch;}
 `;
 
 const TextLink = styled(NavLink)`
@@ -324,6 +338,12 @@ const TextLink = styled(NavLink)`
   letter-spacing: .09em;
   text-transform: uppercase;
 `;
+
+const FeaturedMeta = styled.div`display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.2rem;span{border-radius:100px;padding:.45rem .65rem;background:#edf0df;color:#355443;font:500 .78rem/1.3 Arial,sans-serif;}`;
+const FeaturedFooter = styled.div`display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;margin-top:1.6rem;`;
+const FeaturedPrice = styled.p`color:#173f35;font-size:2rem;line-height:1;small{display:block;color:#847667;font:400 .75rem/1.4 Arial,sans-serif;margin-top:.3rem;}`;
+const FeaturedButton = styled(NavLink)`display:inline-flex;align-items:center;gap:.75rem;min-height:48px;padding:.9rem 1.2rem;border-radius:12px;background:#234d3e;color:#fffaf2;font:600 .94rem/1.3 Arial,sans-serif;text-decoration:none;&:hover{background:#386652;color:#fffaf2;}&:focus-visible{outline:2px solid #234d3e;outline-offset:3px;}`;
+const FeaturedGift = styled(NavLink)`display:inline-block;margin-top:1.2rem;color:#8d593d;font:500 .85rem/1.4 Arial,sans-serif;text-underline-offset:4px;&:hover{text-decoration:underline;}`;
 
 const Process = styled.section`
   padding: clamp(4.5rem, 10vw, 9rem) 1rem;
@@ -791,7 +811,7 @@ const Home = () => {
     locale: "es_ES",
   };
   const paths = [
-    { image: painting, label: "Ceramic studio", title: t("home.feature2.title"), text: t("home.feature2.text"), link: "/experiencias-ceramica-granollers", cta: t("home.ctaExperiencias") },
+    { image: painting, label: lang === "ca" ? "Una estona per a tu" : "Un ratito para ti", title: lang === "ca" ? "Pinta la teva ceràmica" : "Pinta tu cerámica", text: lang === "ca" ? "Tria una peça que t’agradi, posa-hi els teus colors i deixa que la resta esperi una estona. Nosaltres t’acompanyem; tu només has de venir amb ganes." : "Elige una pieza que te guste, ponle tus colores y deja que lo demás espere un ratito. Nosotras te acompañamos; tú solo tienes que venir con ganas.", link: "/reservas", cta: lang === "ca" ? "Triar dia" : "Elegir fecha" },
     { image: event, label: "Private gatherings", title: t("home.feature1.title"), text: t("home.feature1.text"), link: "/eventos", cta: t("home.ctaEventos") },
     { image: gift, label: "Gift edition", title: t("home.feature3.title"), text: t("home.feature3.text"), link: "/regala-pinta-tu-ceramica-granollers", cta: t("home.ctaRegala") },
   ];
@@ -806,9 +826,9 @@ const Home = () => {
     [finishedPieces, "Selecció de peces acabades", "El Taller"],
     [trayFlowers, "Safata floral", "Pintat a mà"],
     [paintedGlasses, "Gots pintats", "Peces úniques"],
-    [pinkBowl, "Bol blau fet a mà", "Classe setmanal"],
+    [pinkBowl, "Bol blau fet a mà", "Moment creatiu"],
     [blueBowl, "Bol rosa de lunars", "Peces úniques"],
-    [tableCeramics, "Dues alumnes creant ceràmica a les classes setmanals", "Classes setmanals de ceràmica", undefined, "Alumnes d'El Taller"],
+    [tableCeramics, "Dues alumnes creant ceràmica a El Taller", "Creant amb fang", undefined, "Alumnes d'El Taller"],
     [brushProcess, "Pintant un plat", "En procés"],
     [whalePlate, "Plat de balena", "Pintat a mà"],
     [paintedPlates, "Quadre de rajoles pintades", "Peces úniques"],
@@ -829,9 +849,9 @@ const Home = () => {
     [finishedPieces, "Selección de piezas terminadas", "El Taller"],
     [trayFlowers, "Bandeja floral", "Pintado a mano"],
     [paintedGlasses, "Vasos pintados", "Piezas únicas"],
-    [pinkBowl, "Cuenco azul hecho a mano", "Clase semanal"],
+    [pinkBowl, "Cuenco azul hecho a mano", "Momento creativo"],
     [blueBowl, "Cuenco rosa de lunares", "Piezas únicas"],
-    [tableCeramics, "Dos alumnas creando cerámica en las clases semanales", "Clases semanales de cerámica", undefined, "Alumnas de El Taller"],
+    [tableCeramics, "Dos alumnas creando cerámica en El Taller", "Creando con barro", undefined, "Alumnas de El Taller"],
     [brushProcess, "Pintando un plato", "En proceso"],
     [whalePlate, "Plato de ballena", "Pintado a mano"],
     [paintedPlates, "Cuadro de azulejos pintados", "Piezas únicas"],
@@ -949,7 +969,7 @@ const Home = () => {
 
       <HomeOfferings />
 
-      <Paths>{paths.map((item, index) => <Path key={item.title}><PathImage><img src={item.image} alt="" loading="lazy" /><PathIndex>0{index + 1}</PathIndex></PathImage><PathCopy><Label style={{ color: "var(--clay)" }}>{item.label}</Label><PathTitle>{item.title}</PathTitle><PathText>{item.text}</PathText><TextLink to={item.link}>{item.cta}<LinkArrow aria-hidden="true" /></TextLink></PathCopy></Path>)}</Paths>
+      <Paths>{paths.map((item, index) => <Path key={item.title}><PathImage><img src={item.image} alt="" loading="lazy" /><PathIndex>0{index + 1}</PathIndex></PathImage><PathCopy><Label style={{ color: "var(--clay)" }}>{item.label}</Label><PathTitle>{item.title}</PathTitle><PathText>{item.text}</PathText>{index === 0 ? <><FeaturedMeta><span>{lang === "ca" ? "Sense experiència prèvia" : "Sin experiencia previa"}</span><span>{lang === "ca" ? "Materials inclosos" : "Materiales incluidos"}</span><span>Coffee corner</span></FeaturedMeta><FeaturedFooter><FeaturedPrice>37 €<small>{lang === "ca" ? "per persona" : "por persona"}</small></FeaturedPrice><FeaturedButton to="/reservas" onClick={() => localStorage.setItem("experienciaSeleccionada", JSON.stringify({ tipo: lang === "ca" ? "Pinta la teva ceràmica" : "Pinta tu cerámica", precio: lang === "ca" ? "37 € per persona" : "37 € por persona", descripcion: item.text, slug: "pinta-tu-ceramica-granollers", paymentLink: "https://buy.stripe.com/3cI7sK7glejZcEv59K0RG00", minPersonas: 1 }))}>{item.cta}<LinkArrow aria-hidden="true" /></FeaturedButton></FeaturedFooter><FeaturedGift to="/regala-pinta-tu-ceramica-granollers">{lang === "ca" ? "També pots regalar aquesta experiència" : "También puedes regalar esta experiencia"}</FeaturedGift></> : <TextLink to={item.link}>{item.cta}<LinkArrow aria-hidden="true" /></TextLink>}</PathCopy></Path>)}</Paths>
 
       <Process><ProcessInner><Label style={{ color: "var(--fresh)" }}>02 — Studio ritual</Label><ProcessTitle>{t("home.process.title")}</ProcessTitle><Steps>{steps.map(([title, text], index) => <Step key={title}><StepNo>0{index + 1}</StepNo><StepTitle>{title.replace(/^\d+\.\s*/, "")}</StepTitle><StepText>{text}</StepText></Step>)}</Steps></ProcessInner></Process>
 

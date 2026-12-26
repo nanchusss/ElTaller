@@ -11,7 +11,6 @@ const giftData = [
   { id: "pinta", price: "37 €", image: card1 },
   { id: "dos-sesiones", price: "60 €", image: card2 },
   { id: "vino", price: "47 €", image: card4 },
-  { id: "clases", price: "95 €", image: card2 },
   { id: "privado", price: "370 €", image: card3 },
 ];
 const Page = styled.main`padding:8rem 1rem 6rem;background:#f3ecdf;color:#173f35;@media(min-width:760px){padding:11rem 4vw 9rem;}`;

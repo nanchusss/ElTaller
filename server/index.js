@@ -18,7 +18,7 @@ const PENDING_REMINDER_DELAY_HOURS = Number(process.env.PENDING_REMINDER_DELAY_H
 const PENDING_REMINDER_CHECK_INTERVAL_MS = Number(process.env.PENDING_REMINDER_CHECK_INTERVAL_MS || 30 * 60 * 1000);
 const BOOKING_HOLD_MINUTES = Number(process.env.BOOKING_HOLD_MINUTES || 30);
 const INDIVIDUAL_SLOT_CAPACITY = 9;
-const ADMIN_VOUCHER_IDS = ["pinta", "dos-sesiones", "vino", "clases"];
+const ADMIN_VOUCHER_IDS = ["pinta", "dos-sesiones", "vino"];
 
 const buildAdminVoucherProducts = (language = "es") => {
   const isCatalan = language === "ca";
@@ -55,7 +55,6 @@ const PAYMENT_LINKS_BY_SLUG = {
 };
 const PRICE_IDS_BY_SLUG = {
   "pinta-tu-ceramica-granollers": "price_1TNAyIC9ZvrasLvLTWqzab8z",
-  "taller-ceramica-clases-granollers": "price_1TNAyIC9ZvrasLvLOIuayD5u",
   "ceramica-y-vino-granollers": "price_1TNAyIC9ZvrasLvLiiit1hBL",
 };
 const MIN_PARTY_SIZE_BY_SLUG = {
@@ -960,6 +959,9 @@ app.post("/api/create-checkout-session", async (req, res) => {
       return res.status(400).json({ error: "Missing reserva.slug" });
     }
 
+    if (reserva.slug === "taller-ceramica-clases-granollers") {
+      return res.status(410).json({ error: "Las clases semanales ya no están disponibles.", code: "ACTIVITY_UNAVAILABLE" });
+    }
     const priceId = PRICE_IDS_BY_SLUG[reserva.slug];
     if (!priceId) {
       return res.status(400).json({ error: "Unknown activity slug" });

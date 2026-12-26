@@ -8,7 +8,6 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowLeft, Coff
 import { useTranslation } from "react-i18next";
 
 import paintingPhoto from "../Experiencias/Images/pintando2.jpeg";
-import classesPhoto from "../Experiencias/Images/ceramica.png";
 import winePhoto from "../Experiencias/Images/vino.png";
 
 const BookingLayout = styled.div`
@@ -341,9 +340,9 @@ const Reservas = () => {
     .map(key => new Date(`${key}T12:00:00`)).find(date => isAvailable(date));
   const isCatalan = i18n.language?.startsWith("ca");
   const photo = tipoSeleccionado?.slug === "ceramica-y-vino-granollers" ? winePhoto
-    : tipoSeleccionado?.slug === "taller-ceramica-clases-granollers" ? classesPhoto : paintingPhoto;
+    : paintingPhoto;
 
-  if (!tipoSeleccionado) {
+  if (!tipoSeleccionado || tipoSeleccionado.slug === "taller-ceramica-clases-granollers") {
     return (
       <Section>
         <Title>{t("reservas.seleccionaExperiencia")}</Title>
