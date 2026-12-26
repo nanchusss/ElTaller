@@ -40,7 +40,7 @@ export default function HomeOfferings() {
   ];
   const choose = plan => {
     if (!plan.slug) return;
-    localStorage.setItem("experienciaSeleccionada", JSON.stringify({tipo:plan.title,precio:`${plan.price} ${plan.unit}`,descripcion:plan.text,slug:plan.slug,paymentLink:plan.paymentLink,minPersonas:plan.minPersonas||1}));
+    localStorage.setItem("experienciaSeleccionada", JSON.stringify({tipo:plan.title,precio:`${plan.price} ${plan.unit}`,descripcion:plan.text + (plan.id === "crea" ? (ca ? " Tria la data de la primera sessió." : " Elige la fecha de tu primera sesión.") : ""),slug:plan.slug,paymentLink:plan.paymentLink,minPersonas:plan.minPersonas||1}));
   };
   return <Section aria-labelledby="home-offerings-title"><Inner>
     <Heading><div><Kicker>{ca?"Això passa a El Taller":"Esto pasa en El Taller"}</Kicker><Title id="home-offerings-title">{ca?"Què et ve de gust crear?":"¿Qué te apetece crear?"}</Title></div><Intro>{ca?"Una estona per desconnectar, crear amb les mans i gaudir al teu ritme.":"Un rato para desconectar, crear con las manos y disfrutar a tu ritmo."}</Intro></Heading>

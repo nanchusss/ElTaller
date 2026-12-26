@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import paintingPhoto from "../Experiencias/Images/pintando2.jpeg";
 import winePhoto from "../Experiencias/Images/vino.png";
+import makingPhoto from "../Home/Images/PiezasCreadas/proceso-ceramica-uno.jpg";
 
 const BookingLayout = styled.div`
   width:min(100%,1180px);margin:0 auto;display:grid;gap:1.5rem;
@@ -340,7 +341,7 @@ const Reservas = () => {
     .map(key => new Date(`${key}T12:00:00`)).find(date => isAvailable(date));
   const isCatalan = i18n.language?.startsWith("ca");
   const photo = tipoSeleccionado?.slug === "ceramica-y-vino-granollers" ? winePhoto
-    : paintingPhoto;
+    : tipoSeleccionado?.slug === "crea-tu-ceramica-y-decorala" ? makingPhoto : paintingPhoto;
 
   if (!tipoSeleccionado || tipoSeleccionado.slug === "taller-ceramica-clases-granollers") {
     return (
