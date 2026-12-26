@@ -287,7 +287,7 @@ const Reservas = () => {
       return;
     }
 
-    if (!tipoSeleccionado?.paymentLink) {
+    if (!tipoSeleccionado?.slug) {
       alert(t("reservas.errorExperiencia"));
       return;
     }

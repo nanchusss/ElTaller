@@ -257,6 +257,7 @@ const Path = styled.article`
 
 &:first-child{gap:0;padding:0;border:1px solid rgba(23,63,53,.1);border-radius:26px;overflow:hidden;background:#fffaf2;box-shadow:0 10px 35px rgba(67,51,29,.04);margin-bottom:2rem;}
   @media(min-width:820px){&:first-child{grid-template-columns:44% 1fr;gap:0;}}
+  @media(max-width:819px){&:first-child{display:none;}}
 `;
 
 const PathImage = styled.figure`

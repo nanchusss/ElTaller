@@ -963,7 +963,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
       return res.status(410).json({ error: "Las clases semanales ya no están disponibles.", code: "ACTIVITY_UNAVAILABLE" });
     }
     const priceId = PRICE_IDS_BY_SLUG[reserva.slug];
-    if (!priceId) {
+    if (!priceId && reserva.slug !== "crea-tu-ceramica-y-decorala") {
       return res.status(400).json({ error: "Unknown activity slug" });
     }
     if (!stripe) return res.status(503).json({ error: "Stripe no está configurado." });
@@ -972,7 +972,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
     const origin = req.headers.origin || process.env.PUBLIC_SITE_URL || "http://localhost:3000";
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [{ price: priceId, quantity: Number(reserva.personas) }],
+      line_items: [{ ...(priceId ? { price: priceId } : { price_data: { currency: "eur", unit_amount: 6000, product_data: { name: "Crea tu pieza · dos sesiones" } } }), quantity: Number(reserva.personas) }],
       customer_email: reserva.email,
       success_url: `${origin}/gracias?reserva=1`,
       cancel_url: `${origin}/reservas?cancelled=1`,

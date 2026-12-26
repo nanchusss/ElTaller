@@ -7,6 +7,7 @@ import { FaCheckCircle, FaClock, FaUsers, FaStar } from "react-icons/fa";
 import { ArrowUpRight, ChevronDown, Coffee } from "lucide-react";
 import pintura from "./Images/pintando2.jpeg";
 import vino1 from "./Images/vino.png";
+import making from "../Home/Images/PiezasCreadas/proceso-ceramica-uno.jpg";
 
 const rise = keyframes`
   from {
@@ -397,6 +398,7 @@ const DetailsButton = styled.button`
 `;
 
 const BASE_EXPERIENCES = [
+  { id: "crea", image: making, slug: "crea-tu-ceramica-y-decorala" },
   {
     id: "pinta",
     image: pintura,
@@ -426,6 +428,14 @@ const copyByLang = {
     cta: "Reservar ahora",
     footer: "¿Estás planeando un evento? Descubre experiencias para grupos",
     experiences: {
+      crea: {
+        badge: "Dos sesiones para crear", title: "Crea tu pieza",
+        pitch: "Del barro al color: modela tu pieza y vuelve para pintarla.",
+        price: "60€", priceHint: "por persona · dos sesiones",
+        meta: ["Guiado", "Dos sesiones", "Materiales incluidos"],
+        bullets: ["Modela tu pieza de cerámica en la primera sesión.", "Vuelve para decorarla a tu manera en la segunda.", "Sin experiencia previa: te acompañamos en el proceso."],
+        reserva: { tipo: "Crea tu pieza", precio: "60€ por persona · dos sesiones", descripcion: "Modela tu pieza y vuelve para pintarla. Incluye dos sesiones. Elige la fecha de tu primera sesión." },
+      },
       pinta: {
         badge: "Top vendido",
         title: "Pinta tu propia cerámica",
@@ -481,6 +491,14 @@ const copyByLang = {
     cta: "Reserva ara",
     footer: "Estàs planejant un esdeveniment? Descobreix experiències per a grups",
     experiences: {
+      crea: {
+        badge: "Dues sessions per crear", title: "Crea la teva peça",
+        pitch: "Del fang al color: modela la teva peça i torna per pintar-la.",
+        price: "60€", priceHint: "per persona · dues sessions",
+        meta: ["Guiat", "Dues sessions", "Materials inclosos"],
+        bullets: ["Modela la teva peça de ceràmica a la primera sessió.", "Torna per decorar-la al teu gust a la segona.", "Sense experiència prèvia: t’acompanyem en el procés."],
+        reserva: { tipo: "Crea la teva peça", precio: "60€ per persona · dues sessions", descripcion: "Modela la teva peça i torna per pintar-la. Inclou dues sessions. Tria la data de la primera sessió." },
+      },
       pinta: {
         badge: "Top vendes",
         title: "Pinta la teva pròpia ceràmica",
@@ -531,9 +549,11 @@ const Experiencias = () => {
   const copy = copyByLang[lang];
   const [expandedCard, setExpandedCard] = useState(null);
   const mobileCopy = lang === "ca" ? {
+    crea: { title: "Crea la teva peça", badge: "Dues sessions", pitch: "Modela la teva peça i torna per posar-hi color. T’acompanyem en tots dos moments." },
     pinta: { title: "Pinta la teva ceràmica", badge: "Una estona per a tu", pitch: "Tria una peça, posa-hi els teus colors i regala’t una estona de calma." },
     vino: { title: "Ceràmica i vi", badge: "Millor en companyia", pitch: "Una taula, vi i ceràmica. Un pla per riure, crear i brindar en bona companyia." },
   } : {
+    crea: { title: "Crea tu pieza", badge: "Dos sesiones", pitch: "Modela tu pieza y vuelve para darle color. Te acompañamos en los dos momentos." },
     pinta: { title: "Pinta tu cerámica", badge: "Un ratito para ti", pitch: "Elige una pieza, ponle tus colores y regálate un ratito de calma." },
     vino: { title: "Cerámica y vino", badge: "Mejor en compañía", pitch: "Una mesa, vino y cerámica. Un plan para reír, crear y brindar en buena compañía." },
   };
