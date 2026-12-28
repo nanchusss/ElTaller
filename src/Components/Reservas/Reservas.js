@@ -55,6 +55,13 @@ const StepHeader = styled.div`margin-bottom:1.25rem;
 const StepHint = styled.p`color:#776c60;font:400 .9rem/1.45 Arial,sans-serif;margin:0;
 `;
 
+const AvailabilityNotice = styled.div`
+  margin:1rem 0;padding:1rem;border-radius:16px;background:#f7ecdf;border:1px solid #dfbfa1;
+  color:#66442e;font:400 .95rem/1.5 Arial,sans-serif;
+  strong{display:block;color:#173f35;margin-bottom:.35rem;font-weight:700;}
+  p{margin:.35rem 0 0;}ul{margin:.5rem 0;padding-left:1.2rem;}
+`;
+
 const ActivityPill = styled.div`display:none;
 `;
 
@@ -95,6 +102,8 @@ const CustomCalendarWrapper = styled.div`display:flex;justify-content:center;
   .react-calendar__month-view__days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
   .react-calendar__tile{height:44px;padding:.3rem;display:flex;align-items:center;justify-content:center;border-radius:12px;background:transparent;color:#a6a092;font:400 1rem Arial,sans-serif;}
   .react-calendar__tile:disabled{background:transparent;color:#aaa495;}
+  .react-calendar__tile.other-activity{background:#f1dfca;color:#795638;border:1px dashed #bb9166;}
+  .react-calendar__tile.other-activity:enabled:hover{background:#e8cdb0;}
   .react-calendar__tile.available{background:#e4eccf;color:#254d3d;font-weight:700;}
   .react-calendar__tile.available:enabled:hover{background:#cfdfae;color:#173f35;}
   .react-calendar__tile--now{border:1px solid #c9c4b5;}
@@ -141,6 +150,7 @@ const Reservas = () => {
   const minPersonas = tipoSeleccionado?.minPersonas || (tipoSeleccionado?.slug === "ceramica-y-vino-granollers" ? 4 : 1);
   const [step, setStep] = useState(1);
   const [fecha, setFecha] = useState(null);
+  const [noticeDate, setNoticeDate] = useState(null);
   const [calendarMonth, setCalendarMonth] = useState(null);
   const [horario, setHorario] = useState("");
   const [availability, setAvailability] = useState({ capacity: 9, slots: {} });
@@ -246,7 +256,13 @@ const Reservas = () => {
     return getHorarios(date).length > 0;
   };
 
-  const isDisabledDay = ({ date }) => !isAvailable(date);
+  const conflictingSlots = (date) => {
+    if (!date || !isStrictlyFuture(date)) return [];
+    return scheduleSlots.filter(slot => slot.date === toDateKey(date) && slot.enabled !== false)
+      .map(slot => ({ time: slot.time, occupied: availability.slots[`${slot.date}|${slot.time}`] }))
+      .filter(slot => slot.occupied?.slug && slot.occupied.slug !== tipoSeleccionado?.slug);
+  };
+  const isDisabledDay = ({ date }) => !isAvailable(date) && !conflictingSlots(date).length;
 
   const getHorarios = (selectedDate = fecha) => {
     if (!selectedDate) return [];
@@ -340,6 +356,26 @@ const Reservas = () => {
   const firstOpenDay = [...new Set(scheduleSlots.map(slot => slot.date))].sort()
     .map(key => new Date(`${key}T12:00:00`)).find(date => isAvailable(date));
   const isCatalan = i18n.language?.startsWith("ca");
+  const activityNames = isCatalan ? {
+    "pinta-tu-ceramica-granollers": "Pinta la teva ceràmica",
+    "crea-tu-ceramica-y-decorala": "Crea la teva peça",
+    "ceramica-y-vino-granollers": "Ceràmica i vi",
+  } : {
+    "pinta-tu-ceramica-granollers": "Pinta tu cerámica",
+    "crea-tu-ceramica-y-decorala": "Crea tu pieza",
+    "ceramica-y-vino-granollers": "Cerámica y vino",
+  };
+  const conflicts = conflictingSlots(noticeDate);
+  const availabilityNotice = conflicts.length > 0 && <AvailabilityNotice role="status" aria-live="polite">
+    <strong>{isAvailable(noticeDate)
+      ? (isCatalan ? "Alguns torns estan reservats per a una altra activitat" : "Algunos turnos están reservados para otra actividad")
+      : (isCatalan ? "La teva activitat no està disponible aquest dia" : "Tu actividad no está disponible este día")}</strong>
+    <span>{noticeDate.toLocaleDateString(isCatalan ? "ca-ES" : "es-ES", { day: "numeric", month: "long" })}</span>
+    <ul>{conflicts.map(slot => <li key={slot.time}>{formatHorarioVisible(slot.time)} · {activityNames[slot.occupied.slug] || (isCatalan ? "Una altra activitat" : "Otra actividad")}{slot.occupied.personas >= availability.capacity ? (isCatalan ? " · Complet" : " · Completo") : ""}</li>)}</ul>
+    <p>{isAvailable(noticeDate)
+      ? (isCatalan ? "Tria un dels horaris disponibles per a la teva activitat o un altre dia." : "Elige uno de los horarios disponibles para tu actividad u otro día.")
+      : (isCatalan ? "Aquest dia, els torns indicats són exclusius de les activitats mostrades. Tria un altre dia per reservar la teva." : "Este día, los turnos indicados son exclusivos de las actividades mostradas. Elige otro día para reservar la tuya.")}</p>
+  </AvailabilityNotice>;
   const photo = tipoSeleccionado?.slug === "ceramica-y-vino-granollers" ? winePhoto
     : tipoSeleccionado?.slug === "crea-tu-ceramica-y-decorala" ? makingPhoto : paintingPhoto;
 
@@ -393,6 +429,8 @@ const Reservas = () => {
                 prev2Label={<ChevronsLeft aria-label="Año anterior" />}
                 next2Label={<ChevronsRight aria-label="Año siguiente" />}
                 onChange={(value) => {
+                  setNoticeDate(value);
+                  if (!isAvailable(value)) return;
                   setFecha(value);
                   setHorario("");
                   setStep(2);
@@ -400,11 +438,12 @@ const Reservas = () => {
                 value={fecha}
                 tileDisabled={isDisabledDay}
                 tileClassName={({ date }) =>
-                  isAvailable(date) ? "available" : null
+                  isAvailable(date) ? "available" : conflictingSlots(date).length ? "other-activity" : null
                 }
               />
             </CustomCalendarWrapper>
-            <Legend>{isCatalan ? "Els dies verds tenen places disponibles" : "Los días verdes tienen plazas disponibles"}</Legend>
+            <Legend>{isCatalan ? "Verd: places disponibles · Sorra: una altra activitat (prem per veure-la)" : "Verde: plazas disponibles · Arena: otra actividad (pulsa para verla)"}</Legend>
+            {availabilityNotice}
           </>
         )}
 
@@ -425,6 +464,7 @@ const Reservas = () => {
               <PriceLine>{minPersonas > 1 ? `Mínimo ${minPersonas} personas · máximo 9 por horario` : "Máximo 9 personas por horario · una sola actividad"}</PriceLine>
             </SummaryCard>
 
+            {availabilityNotice}
             <Form onSubmit={handleSubmit} noValidate>
               <select aria-label={isCatalan ? "Horari" : "Horario"} required value={horario} onChange={(e)=>setHorario(e.target.value)} style={{padding:".96rem",fontSize:"1rem"}}>
                 <option value="">Seleccionar horario</option>
