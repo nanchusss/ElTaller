@@ -17,7 +17,7 @@ const BookingLayout = styled.div`
 `;
 const BookingIntro = styled.div`display:grid;gap:.85rem;align-content:start;@media(min-width:900px){padding-top:1rem;gap:1.2rem;}`;
 const BookingEyebrow = styled.p`color:#a55535;font:700 .72rem/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;`;
-const BookingPhoto = styled.img`display:none;@media(min-width:900px){display:block;width:100%;height:210px;object-fit:cover;border-radius:22px;}`;
+const BookingPhoto = styled.img`display:none;@media(min-width:900px){display:block;width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:22px;}`;
 const BookingMeta = styled.p`display:flex;align-items:center;gap:.5rem;color:#355d4d;font:500 .9rem/1.4 Arial,sans-serif;`;
 const BookingSteps = styled.div`
   display:flex;gap:.5rem;margin-bottom:1.35rem;font:600 .85rem/1.2 Arial,sans-serif;
