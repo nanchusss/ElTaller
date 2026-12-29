@@ -5,7 +5,8 @@ import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet";
 import { ArrowUpRight, Palette, Paintbrush, Coffee, Plus, X } from "lucide-react";
-import bannerVideo from "./Images/videoeltallerdefinitivo-web.mp4";
+import bannerVideo from "./Images/videoeltaller-mobile-hd.mp4";
+import bannerDesktopVideo from "./Images/videoeltaller-desktop-hd.mp4";
 import painting from "./Images/clientapintando.jpeg";
 import event from "./Images/mujeresceramicayvino.png";
 import gift from "./Images/taza.jpg.webp";
@@ -925,13 +926,6 @@ const Home = () => {
     sameAs: ["https://www.instagram.com/eltaller.artes"],
   };
 
-  const trimVideo = (e) => {
-    const video = e.currentTarget;
-    if (Number.isFinite(video.duration) && video.currentTime >= video.duration - 2) {
-      video.currentTime = 0;
-      video.play().catch(() => {});
-    }
-  };
   const openMedia = (src, alt, type = "image") => setLightbox({ src, alt, type });
   const handleMediaKey = (event, src, alt, type) => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openMedia(src, alt, type); }
@@ -956,7 +950,7 @@ const Home = () => {
       </Helmet>
 
       <Hero>
-        <HeroVideo autoPlay muted loop playsInline preload="metadata" onTimeUpdate={trimVideo}><source src={bannerVideo} type="video/mp4" /></HeroVideo>
+        <HeroVideo autoPlay muted loop playsInline preload="metadata"><source src={bannerDesktopVideo} media="(min-width: 850px)" type="video/mp4" /><source src={bannerVideo} type="video/mp4" /></HeroVideo>
         <HeroShade />
         <HeroGrid>
           <HeroCopy><Label>Vilanova del Vallès · Barcelona</Label><HeroTitle>{t("home.title")}</HeroTitle></HeroCopy>
