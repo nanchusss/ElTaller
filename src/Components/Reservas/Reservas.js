@@ -12,21 +12,32 @@ import winePhoto from "../Experiencias/Images/vino.png";
 import makingPhoto from "../Home/Images/PiezasCreadas/proceso-ceramica-uno.jpg";
 
 const BookingLayout = styled.div`
-  width:min(100%,1180px);margin:0 auto;display:grid;gap:1.5rem;
-  @media(min-width:900px){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,4vw,4rem);align-items:start;}
+  width:min(100%,1040px);margin:0 auto;display:grid;gap:1.25rem;
+  @media(min-width:900px){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:1.5rem;align-items:start;}
 `;
-const BookingIntro = styled.div`display:grid;gap:.85rem;align-content:start;@media(min-width:900px){padding-top:1rem;gap:1.2rem;}`;
-const BookingEyebrow = styled.p`color:#a55535;font:700 .72rem/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;`;
-const BookingPhoto = styled.img`display:none;@media(min-width:900px){display:block;width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:22px;}`;
-const BookingMeta = styled.p`display:flex;align-items:center;gap:.5rem;color:#355d4d;font:500 .9rem/1.4 Arial,sans-serif;`;
+const BookingIntro = styled.aside`
+  display:grid;gap:1rem;align-content:start;padding:1.25rem;background:#fffaf2;
+  border:1px solid rgba(54,79,56,.12);border-radius:24px;
+  @media(min-width:900px){padding:1.5rem;}
+`;
+const BookingEyebrow = styled.p`margin:0;color:#a55535;font:700 .7rem/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;`;
+const PhotoFrame = styled.figure`
+  display:none;margin:0;padding:.65rem;background:#eee8db;border-radius:20px;
+  @media(min-width:900px){display:flex;align-items:center;justify-content:center;}
+`;
+const BookingPhoto = styled.img`display:block;width:auto;max-width:100%;height:auto;max-height:240px;border-radius:14px;`;
+const BookingMeta = styled.p`display:flex;align-items:center;gap:.5rem;margin:0;color:#355d4d;font:500 .85rem/1.5 Arial,sans-serif;svg{flex-shrink:0;}`;
+const IntroPrice = styled.p`margin:0;padding-top:.85rem;border-top:1px solid #e6e3d7;color:#234d3e;font:600 1rem/1.4 Arial,sans-serif;`;
 const BookingSteps = styled.div`
-  display:flex;gap:.5rem;margin-bottom:1.35rem;font:600 .85rem/1.2 Arial,sans-serif;
-  span{padding:.65rem .85rem;border-radius:100px;background:#f0ede4;color:#746b60;}
+  display:flex;gap:.5rem;margin-bottom:1.1rem;font:600 .8rem/1.2 Arial,sans-serif;
+  span{padding:.55rem .75rem;border-radius:100px;background:#f0ede4;color:#746b60;}
   span[aria-current="step"]{background:#e5ebd2;color:#234c3e;}
 `;
-const Legend = styled.p`
-  display:flex;align-items:center;gap:.5rem;margin-top:1rem;color:#667061;font:400 .8rem/1.4 Arial,sans-serif;
-  &::before{content:"";width:9px;height:9px;border-radius:50%;background:#c9db9e;}
+const Legend = styled.div`
+  display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1rem;color:#667061;font:400 .78rem/1.4 Arial,sans-serif;
+  span{display:inline-flex;align-items:center;gap:.4rem;}
+  span::before{content:"";width:10px;height:10px;border-radius:4px;background:#dce8c0;}
+  span:last-child::before{background:#f1dfca;border:1px dashed #bb9166;}
 `;
 const ChangeDate = styled.button`
   display:inline-flex;align-items:center;gap:.4rem;border:0;background:none;color:#355d4d;
@@ -38,7 +49,7 @@ const ChangeDate = styled.button`
 const Section = styled.section`min-height:100svh;background:#f3ecdf;padding:6.25rem 1rem 2rem;text-align:left;@media(min-width:900px){padding:7rem 4vw 2rem;}
 `;
 
-const Title = styled.h1`margin:0;max-width:18ch;font-size:clamp(2rem,4vw,3rem);color:#214a3f;font-weight:450;line-height:1.06;letter-spacing:-.04em;text-wrap:balance;
+const Title = styled.h1`margin:0;max-width:18ch;font-size:clamp(2rem,3vw,2.5rem);color:#214a3f;font-weight:450;line-height:1.06;letter-spacing:-.04em;text-wrap:balance;
 `;
 
 const SubText = styled.p`margin:0;color:#70665b;font:400 1rem/1.55 Arial,sans-serif;max-width:44ch;
@@ -400,8 +411,9 @@ const Reservas = () => {
         <BookingEyebrow>{isCatalan ? "Ens veiem a El Taller" : "Nos vemos en El Taller"}</BookingEyebrow>
         <Title>{tipoSeleccionado?.tipo || tipoSeleccionado?.titulo}</Title>
         <SubText>{tipoSeleccionado?.descripcion || t("reservas.eligeExperiencia")}</SubText>
-        <BookingPhoto src={photo} alt={tipoSeleccionado?.tipo || tipoSeleccionado?.titulo} />
+        <PhotoFrame><BookingPhoto src={photo} alt={tipoSeleccionado?.tipo || tipoSeleccionado?.titulo} /></PhotoFrame>
         <BookingMeta><Coffee size={18} aria-hidden="true" />{isCatalan ? "Materials i coffee corner inclosos" : "Materiales y coffee corner incluidos"}</BookingMeta>
+        <IntroPrice>{tipoSeleccionado.precio}</IntroPrice>
       </BookingIntro>
       <CalendarContainer $details={step === 2}>
         <BookingSteps aria-label={isCatalan ? "Passos de la reserva" : "Pasos de la reserva"}>
@@ -415,7 +427,7 @@ const Reservas = () => {
                 <FaCalendarAlt />
                 {t("reservas.eligeDia")}
               </StepTitle>
-              <StepHint>{t("reservas.estasPorReservar")}</StepHint>
+              <StepHint>{isCatalan ? "Tria una data i després el teu horari." : "Selecciona una fecha y después tu horario."}</StepHint>
               <ActivityPill>{tipoSeleccionado.tipo || tipoSeleccionado.titulo}</ActivityPill>
             </StepHeader>
 
@@ -442,7 +454,7 @@ const Reservas = () => {
                 }
               />
             </CustomCalendarWrapper>
-            <Legend>{isCatalan ? "Verd: places disponibles · Sorra: una altra activitat (prem per veure-la)" : "Verde: plazas disponibles · Arena: otra actividad (pulsa para verla)"}</Legend>
+            <Legend aria-label={isCatalan ? "Llegenda del calendari" : "Leyenda del calendario"}><span>{isCatalan ? "Places disponibles" : "Plazas disponibles"}</span><span>{isCatalan ? "Una altra activitat · prem per veure" : "Otra actividad · pulsa para ver"}</span></Legend>
             {availabilityNotice}
           </>
         )}
